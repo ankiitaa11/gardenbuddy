@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Order Success - Garden Buddy</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --accent: #7bc47f;
+      --overlay: rgba(0, 0, 0, 0.55);
+      --text-light: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url('wallpaer.png') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-light);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    .success-box {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 500px;
+      width: 90%;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    h1 {
+      color: #c8e6c9;
+      margin-bottom: 10px;
+    }
+
+    p {
+      margin-bottom: 20px;
+    }
+
+    .order-summary {
+      text-align: left;
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 10px;
+      padding: 15px;
+      margin: 20px 0;
+      color: #e8f5e9;
+    }
+
+    .order-summary h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      color: #a5d6a7;
+    }
+
+    .order-summary ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .order-summary li {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+    }
+
+    .total {
+      margin-top: 12px;
+      font-weight: bold;
+      color: #ffffff;
+    }
+
+    .buttons {
+      margin-top: 20px;
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .buttons a {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: white;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: bold;
+      transition: background 0.3s, transform 0.1s;
+    }
+
+    .buttons a:hover {
+      background: #1b5e20;
+    }
+
+    .buttons a:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="success-box">
+    <h1>🎉 Order Placed Successfully!</h1>
+    <p>Thank you for shopping with <b>Garden Buddy</b>. Your plants will be on their way soon 🌱</p>
+
+    <div class="order-summary">
+      <h2>Your Order:</h2>
+      <ul id="orderList"></ul>
+      <p class="total">Total: ₹<span id="orderTotal">0</span></p>
+    </div>
+
+    <div class="buttons">
+      <a href="shop.html">🛒 Continue Shopping</a>
+      <a href="dashboard.html">📊 Go to Dashboard</a>
+    </div>
+  </div>
+
+  <script>
+    // Get cart from localStorage
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+    let orderList = document.getElementById("orderList");
+    let totalEl = document.getElementById("orderTotal");
+    let total = 0;
+
+    if (cart.length > 0) {
+      cart.forEach(item => {
+        let li = document.createElement("li");
+        li.textContent = `₹{item.product} x₹{item.quantity}`;
+        let price = document.createElement("span");
+        price.textContent = "₹" + (item.price * item.quantity).toFixed(2);
+        li.appendChild(price);
+        orderList.appendChild(li);
+        total += item.price * item.quantity;
+      });
+      totalEl.textContent = total.toFixed(2);
+    } else {
+      orderList.innerHTML = "<li>No items found.</li>";
+    }
+
+    // Clear cart after success
+    localStorage.removeItem("cart");
+  </script>
+
+</body>
+</html>

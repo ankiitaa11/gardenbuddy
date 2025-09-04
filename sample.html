@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Garden Buddy • Suggest Plants</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+  <style>
+    :root{
+      --card: rgba(255,255,255,0.1);
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #2e7d32;
+      --accent-2: #7bc47f;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+    body{
+      min-height:100vh;color:var(--ink);
+      background:url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1500&q=80') no-repeat center/cover;
+      position:relative;
+    }
+    body::before{content:"";position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:-1}
+    header{position:sticky;top:0;z-index:50;background:rgba(0,0,0,0.4);backdrop-filter:blur(6px)}
+    .topbar{display:flex;align-items:center;gap:16px;padding:12px 18px;color:var(--ink)}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800}.brand img{width:34px;height:34px;border-radius:50%}
+    .grow{flex:1}.icon-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 14px;border-radius:999px;border:none;background:rgba(255,255,255,0.1);backdrop-filter:blur(6px);color:var(--ink);cursor:pointer}
+    .nav{display:flex;gap:10px;overflow:auto hidden;padding:10px 18px 14px}.nav a{text-decoration:none;color:var(--ink);font-weight:700;padding:8px 14px;border-radius:999px;white-space:nowrap;background:rgba(255,255,255,0.1);backdrop-filter:blur(6px)}.nav a.active{background:var(--accent);color:#fff}
+    main{padding:20px;display:grid;grid-template-columns:1.4fr 1fr;gap:20px}
+    @media (max-width:980px){main{grid-template-columns:1fr}}
+    .card{background:var(--card);backdrop-filter:blur(8px);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px}
+    .card h2{margin:0 0 10px;color:#a5d6a7}.section{margin-bottom:16px}
+    .kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.kv.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .kv .item{background:rgba(255,255,255,0.08);border-radius:12px;padding:12px}
+    .label{font-size:.8rem;color:var(--muted)}.value{font-weight:900;font-size:1.1rem;display:flex;align-items:center;gap:8px}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border-radius:10px;font-weight:800;text-decoration:none;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:#fff;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+    .helper{color:var(--muted);font-size:.95rem}.alert{padding:10px 12px;border-radius:12px;background:rgba(255,0,0,0.12);color:#ffb3b3;font-weight:700;margin-top:10px}
+    .ok{background:rgba(0,255,127,0.12);color:#b8ffcf}.badge{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff7cc;color:#654c00;font-weight:800;margin:4px 6px 0 0}
+    ul.naked{list-style:none;padding-left:0;margin:0}ul.naked li{padding:8px 10px;background:rgba(255,255,255,0.06);border-radius:10px;margin-bottom:8px}
+    .input{width:100%;padding:12px 14px;border-radius:12px;border:none;outline:none;background:rgba(255,255,255,0.04);color:var(--ink)}
+    footer{padding:24px;text-align:center;color:var(--muted);background:rgba(0,0,0,0.4);backdrop-filter:blur(6px);margin-top:10px}
+    small.note{color:var(--muted);display:block;margin-top:8px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <div class="brand"><img src="gblogo2.png" alt="logo"/><span>Garden Buddy</span></div>
+      <div class="grow"></div>
+      <a class="icon-btn" href="dashboard.html"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+      <a class="icon-btn" href="shop.html"><i class="fa-solid fa-bag-shopping"></i> Shop</a>
+      <a class="icon-btn" href="index.html"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+    <nav class="nav" aria-label="Primary">
+      <a href="dashboard.html">Dashboard</a><a href="compost1.html">Compost</a><a href="advisor.html">Advisor</a>
+      <a href="reminders.html">Reminders</a><a href="journal.html">Journal</a><a href="reports.html">Reports</a>
+      <a href="soil&weather_tracker.html">Soil & Weather</a><a href="identifier.html">Identifier</a>
+      <a href="shop.html">Marketplace</a><a href="community.html">Community</a>
+      <a class="active" href="suggestplant.html">Suggest Plants</a><a href="settings&profile.html">Settings</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Live Conditions (IoT)</h2>
+      <div id="iot" class="section helper">Fetching sensor data…</div>
+      <div id="iotAlerts" class="section"></div>
+      <div class="section" style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn" onclick="fetchIoT()"><i class="fa-solid fa-rotate-right"></i> Refresh</button>
+        <button class="btn ghost" onclick="toggleTheme()"><i class="fa-regular fa-moon"></i> Theme</button>
+      </div>
+
+      <h2>Recommended (Perfect Matches Only) <small class="note">— <span id="recCount">0</span> found</small></h2>
+      <ul id="recs" class="naked section"><li class="helper">No data yet…</li></ul>
+
+      <div class="section">
+        <div class="badge">How recommendations work</div>
+        <p class="small" style="margin-top:6px;color:var(--muted)">
+          We match <b>Temperature</b>, <b>Humidity</b>, <b>Sunlight</b>, <b>Soil Moisture</b>, and <b>Soil Type</b>.
+          Only plants satisfying all criteria appear. If nothing shows, try entering a plant to see its exact needs.
+        </p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Enter a Plant</h2>
+      <input id="plantInput" class="input" type="text" placeholder="Type any plant name… e.g. Basil, Avocado, Dragon Fruit" onkeydown="if(event.key==='Enter') searchPlant()"/>
+      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+        <button class="btn" onclick="searchPlant()"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+        <button class="btn ghost" onclick="suggestTrending()"><i class="fa-solid fa-fire"></i> Trending</button>
+      </div>
+
+      <h2 style="margin-top:14px">Plant Requirements</h2>
+      <div id="plantPanel" class="section helper">Enter a plant name to see its exact conditions.</div>
+      <div id="fitNote"></div>
+
+      <h2 style="margin-top:14px">What if conditions change?</h2>
+      <div id="whatIf" class="section helper">We show alerts for sudden changes (temp/humidity/moisture). Use alerts to act: shade, mist, ventilate, irrigate, or improve drainage.</div>
+    </section>
+  </main>
+
+  <footer>© 2025 Garden Buddy • Grow happy 🌱</footer>
+
+  <script>
+    /* ========== THEME ========== */
+    function toggleTheme(){ const root=document.documentElement; const now=root.getAttribute('data-theme')||'light'; root.setAttribute('data-theme', now==='dark'?'light':'dark'); }
+
+    /* ========== TEMPLATES + PLANT LIST (~120+) ========== */
+    const TEMPLATES = {
+      COOL_GREENS:  { temp:[10,24], humidity:[40,70], sunlight:[4,8],  moisture:[40,70], soils:["Loamy","Sandy Loam","Clay Loam","Well-drained"] },
+      WARM_VEG:     { temp:[18,32], humidity:[40,70], sunlight:[6,10], moisture:[40,65], soils:["Loamy","Sandy Loam","Well-drained"] },
+      MED_HERB_DRY: { temp:[15,28], humidity:[30,60], sunlight:[6,10], moisture:[25,45], soils:["Well-drained","Sandy","Sandy Loam","Loamy"] },
+      TROP_HUMID:   { temp:[20,35], humidity:[60,85], sunlight:[6,10], moisture:[55,80], soils:["Loamy","Alluvial","Sandy Loam","Well-drained"] },
+      ARID_SUCC:    { temp:[18,35], humidity:[10,40], sunlight:[8,12], moisture:[10,30], soils:["Sandy","Sandy Loam","Well-drained"] },
+      BERRIES_ACID: { temp:[12,26], humidity:[45,70], sunlight:[6,8],  moisture:[40,60], soils:["Acidic","Peaty","Sandy Loam"] },
+      SPICE_SHADE:  { temp:[18,30], humidity:[60,85], sunlight:[3,6],  moisture:[60,80], soils:["Loamy","Alluvial","Well-drained"] },
+      GRAINS_COOL:  { temp:[10,24], humidity:[40,70], sunlight:[6,10], moisture:[35,55], soils:["Loamy","Alluvial","Clay Loam"] },
+      RICE_FLOOD:   { temp:[20,32], humidity:[60,90], sunlight:[6,10], moisture:[80,100], soils:["Clay Loam","Alluvial"] },
+      ORCHID_EPI:   { temp:[18,28], humidity:[60,85], sunlight:[3,6],  moisture:[40,60], soils:["Bark Mix"] }
+    };
+
+    // PLANT_INDEX pairs name -> template
+    const PLANT_INDEX = [
+      // Cool greens
+      ["Spinach","COOL_GREENS"],["Lettuce","COOL_GREENS"],["Kale","COOL_GREENS"],["Cabbage","COOL_GREENS"],["Broccoli","COOL_GREENS"],
+      ["Cauliflower","COOL_GREENS"],["Pea","COOL_GREENS"],["Carrot","COOL_GREENS"],["Beetroot","COOL_GREENS"],["Radish","COOL_GREENS"],
+      ["Turnip","COOL_GREENS"],["Celery","COOL_GREENS"],["Arugula","COOL_GREENS"],["Mustard Greens","COOL_GREENS"],["Leek","COOL_GREENS"],
+      ["Onion","COOL_GREENS"],["Garlic","COOL_GREENS"],["Pak Choi","COOL_GREENS"],["Swiss Chard","COOL_GREENS"],["Fennel","COOL_GREENS"],
+      ["Bok Choy","COOL_GREENS"],["Napa Cabbage","COOL_GREENS"],["Mizuna","COOL_GREENS"],["Tat Soi","COOL_GREENS"],["Endive","COOL_GREENS"],
+      ["Escarole","COOL_GREENS"],["Radicchio","COOL_GREENS"],
+
+      // Warm veg
+      ["Tomato","WARM_VEG"],["Bell Pepper","WARM_VEG"],["Chili Pepper","WARM_VEG"],["Eggplant","WARM_VEG"],["Okra","WARM_VEG"],
+      ["Cucumber","WARM_VEG"],["Zucchini","WARM_VEG"],["Bitter Gourd","WARM_VEG"],["Bottle Gourd","WARM_VEG"],["Ridge Gourd","WARM_VEG"],
+      ["Snake Gourd","WARM_VEG"],["French Bean","WARM_VEG"],["Yardlong Bean","WARM_VEG"],["Soybean","WARM_VEG"],["Sweet Corn","WARM_VEG"],
+      ["Pumpkin","WARM_VEG"],["Butternut Squash","WARM_VEG"],["Watermelon","WARM_VEG"],["Muskmelon","WARM_VEG"],["Ash Gourd","WARM_VEG"],
+      ["Cowpea","WARM_VEG"],["Groundnut","WARM_VEG"],["Sweet Potato","WARM_VEG"],["Tomatillo","WARM_VEG"],["Physalis","WARM_VEG"],
+
+      // Mediterranean herbs / dry-tolerant
+      ["Basil","MED_HERB_DRY"],["Rosemary","MED_HERB_DRY"],["Thyme","MED_HERB_DRY"],["Oregano","MED_HERB_DRY"],["Sage","MED_HERB_DRY"],
+      ["Lavender","MED_HERB_DRY"],["Marjoram","MED_HERB_DRY"],["Chives","MED_HERB_DRY"],["Dill","MED_HERB_DRY"],["Parsley","MED_HERB_DRY"],
+      ["Coriander","MED_HERB_DRY"],["Tarragon","MED_HERB_DRY"],["Bay Laurel","MED_HERB_DRY"],["Mint","MED_HERB_DRY"],["Lemongrass","MED_HERB_DRY"],
+      ["Stevia","MED_HERB_DRY"],["Tea (Camellia)","MED_HERB_DRY"],["Shiso","MED_HERB_DRY"],["Perilla","MED_HERB_DRY"],["Sorrel","MED_HERB_DRY"],
+
+      // Tropical & humid
+      ["Banana","TROP_HUMID"],["Mango","TROP_HUMID"],["Papaya","TROP_HUMID"],["Guava","TROP_HUMID"],["Passion Fruit","TROP_HUMID"],
+      ["Pineapple","TROP_HUMID"],["Avocado","TROP_HUMID"],["Lychee","TROP_HUMID"],["Jackfruit","TROP_HUMID"],["Custard Apple","TROP_HUMID"],
+      ["Starfruit","TROP_HUMID"],["Sapodilla","TROP_HUMID"],["Rambutan","TROP_HUMID"],["Mangosteen","TROP_HUMID"],["Sugarcane","TROP_HUMID"],
+      ["Coffee","TROP_HUMID"],["Cacao","TROP_HUMID"],["Vanilla","TROP_HUMID"],["Black Pepper","TROP_HUMID"],["Areca Nut","TROP_HUMID"],
+      ["Betel Leaf","TROP_HUMID"],["Kaffir Lime","TROP_HUMID"],["Curry Leaf","TROP_HUMID"],["Moringa","TROP_HUMID"],["Plantain","TROP_HUMID"],
+      ["Breadfruit","TROP_HUMID"],["Soursop","TROP_HUMID"],["Longan","TROP_HUMID"],["Noni","TROP_HUMID"],
+
+      // Arid / succulent
+      ["Aloe Vera","ARID_SUCC"],["Agave","ARID_SUCC"],["Prickly Pear Cactus","ARID_SUCC"],["Saguaro Cactus","ARID_SUCC"],["Euphorbia","ARID_SUCC"],
+      ["Jade Plant","ARID_SUCC"],["Ponytail Palm","ARID_SUCC"],["Dragon Fruit","ARID_SUCC"],["Haworthia","ARID_SUCC"],["Sedum","ARID_SUCC"],
+      ["Echeveria","ARID_SUCC"],["Kalanchoe","ARID_SUCC"],["Ice Plant","ARID_SUCC"],["Aloe Aristata","ARID_SUCC"],
+
+      // Berries (acidic)
+      ["Strawberry","BERRIES_ACID"],["Blueberry","BERRIES_ACID"],["Raspberry","BERRIES_ACID"],["Blackberry","BERRIES_ACID"],["Cranberry","BERRIES_ACID"],
+      ["Goji Berry","BERRIES_ACID"],["Mulberry","BERRIES_ACID"],["Elderberry","BERRIES_ACID"],
+
+      // Spices shade/humid
+      ["Cardamom","SPICE_SHADE"],["Turmeric","SPICE_SHADE"],["Ginger","SPICE_SHADE"],["Galangal","SPICE_SHADE"],["Clove","SPICE_SHADE"],
+      ["Cinnamon","SPICE_SHADE"],["Nutmeg","SPICE_SHADE"],["Allspice","SPICE_SHADE"],["Star Anise","SPICE_SHADE"],
+
+      // Grains & pulses cool
+      ["Wheat","GRAINS_COOL"],["Barley","GRAINS_COOL"],["Oat","GRAINS_COOL"],["Rye","GRAINS_COOL"],["Quinoa","GRAINS_COOL"],
+      ["Amaranth","GRAINS_COOL"],["Buckwheat","GRAINS_COOL"],["Chickpea","GRAINS_COOL"],["Lentil","GRAINS_COOL"],["Mustard","GRAINS_COOL"],
+      ["Canola","GRAINS_COOL"],
+
+      // Rice/flood
+      ["Rice","RICE_FLOOD"],["Lotus","RICE_FLOOD"],["Watercress","RICE_FLOOD"],["Taro","RICE_FLOOD"],["Colocasia","RICE_FLOOD"],
+
+      // Orchids epiphyte
+      ["Phalaenopsis Orchid","ORCHID_EPI"],["Dendrobium Orchid","ORCHID_EPI"],["Cattleya Orchid","ORCHID_EPI"],["Vanda Orchid","ORCHID_EPI"],["Vanilla Orchid","ORCHID_EPI"],
+
+      // Temperate fruit trees (assigned reasonable groups)
+      ["Indian Gooseberry","GRAINS_COOL"],["Pomegranate","GRAINS_COOL"],["Fig","GRAINS_COOL"],["Olive","GRAINS_COOL"],["Date Palm","GRAINS_COOL"],
+      ["Persimmon","GRAINS_COOL"],["Pear","GRAINS_COOL"],["Apple","GRAINS_COOL"],["Peach","GRAINS_COOL"],["Plum","GRAINS_COOL"],
+      ["Apricot","GRAINS_COOL"],["Cherry","GRAINS_COOL"],["Grapevine","GRAINS_COOL"],["Kiwi","GRAINS_COOL"],
+
+      // Flowers & others
+      ["Nasturtium","WARM_VEG"],["Calendula","WARM_VEG"],["Chamomile","WARM_VEG"],["Borage","WARM_VEG"],["Cosmos","WARM_VEG"],
+      ["Zinnia","WARM_VEG"],["Sunflower","WARM_VEG"],["Marigold","WARM_VEG"],["Petunia","WARM_VEG"],["Begonia","WARM_VEG"],
+      ["Coleus","WARM_VEG"],["Hibiscus","WARM_VEG"],["Bougainvillea","WARM_VEG"],["Jasmine","WARM_VEG"],["Rose","WARM_VEG"],
+      ["Chrysanthemum","WARM_VEG"],["Gardenia","WARM_VEG"],
+
+      // Chillies / hot peppers
+      ["Dragon’s Breath Chile","WARM_VEG"],["Habanero","WARM_VEG"],["Scotch Bonnet","WARM_VEG"],["Bhut Jolokia","WARM_VEG"],["Carolina Reaper","WARM_VEG"],
+
+      // Microgreens & specials
+      ["Microgreens Mix","COOL_GREENS"],["Arugula Microgreens","COOL_GREENS"],["Sunflower Microgreens","COOL_GREENS"],["Wheatgrass","COOL_GREENS"],
+      ["Mustard Microgreens","COOL_GREENS"],["Amaranth Microgreens","COOL_GREENS"],["Fenugreek","COOL_GREENS"],
+
+      // Alliums & roots extras
+      ["Spring Onion","COOL_GREENS"],["Chive Garlic","COOL_GREENS"],["Elephant Garlic","COOL_GREENS"],["Horseradish","COOL_GREENS"],["Wasabi","COOL_GREENS"],
+
+      // Legumes & tubers more
+      ["Green Gram","WARM_VEG"],["Pigeon Pea","WARM_VEG"],["Black Gram","WARM_VEG"],["Kidney Bean","WARM_VEG"],["Broad Bean","COOL_GREENS"],
+      ["Garden Pea","COOL_GREENS"],["Sunchoke","WARM_VEG"],["Jicama","WARM_VEG"],["Cassava","WARM_VEG"],["Yam","WARM_VEG"]
+    ];
+
+    // OVERRIDES for specific plants (precise ranges)
+    const OVERRIDES = {
+      "Basil": { temp:[20,30], humidity:[50,75], sunlight:[6,8], moisture:[40,65], soils:["Well-drained","Loamy","Sandy Loam"] },
+      "Mint": { temp:[15,28], humidity:[50,80], sunlight:[3,6], moisture:[60,85], soils:["Loamy","Peaty","Well-drained"] },
+      "Lavender": { temp:[12,26], humidity:[25,50], sunlight:[6,10], moisture:[20,40], soils:["Sandy","Well-drained","Sandy Loam"] },
+      "Rosemary": { temp:[10,28], humidity:[30,60], sunlight:[6,10], moisture:[25,45], soils:["Well-drained","Sandy Loam"] },
+
+      "Tomato": { temp:[18,30], humidity:[40,70], sunlight:[6,8], moisture:[40,60], soils:["Loamy","Sandy Loam","Well-drained"] },
+      "Bell Pepper": { temp:[18,30], humidity:[40,70], sunlight:[6,8], moisture:[40,60], soils:["Loamy","Sandy Loam","Well-drained"] },
+      "Chili Pepper": { temp:[20,32], humidity:[40,65], sunlight:[6,8], moisture:[35,55], soils:["Loamy","Sandy Loam"] },
+      "Cucumber": { temp:[18,30], humidity:[50,80], sunlight:[6,8], moisture:[50,70], soils:["Loamy","Sandy Loam"] },
+      "Eggplant": { temp:[20,32], humidity:[40,70], sunlight:[6,8], moisture:[40,60], soils:["Loamy","Sandy Loam"] },
+
+      "Spinach": { temp:[10,24], humidity:[40,70], sunlight:[4,6], moisture:[50,70], soils:["Loamy","Sandy Loam","Clay Loam"] },
+      "Lettuce": { temp:[10,22], humidity:[45,70], sunlight:[4,6], moisture:[50,70], soils:["Loamy","Sandy Loam"] },
+
+      "Strawberry": { temp:[15,26], humidity:[50,70], sunlight:[6,8], moisture:[45,65], soils:["Loamy","Sandy Loam"] },
+      "Blueberry": { temp:[12,24], humidity:[45,70], sunlight:[6,8], moisture:[45,60], soils:["Acidic","Peaty","Sandy Loam"] },
+
+      "Avocado": { temp:[16,26], humidity:[60,80], sunlight:[6,8], moisture:[40,60], soils:["Loamy","Well-drained"] },
+      "Dragon Fruit": { temp:[18,32], humidity:[40,60], sunlight:[8,12], moisture:[20,40], soils:["Sandy","Sandy Loam","Well-drained"] },
+      "Banana": { temp:[20,32], humidity:[60,85], sunlight:[8,10], moisture:[60,80], soils:["Loamy","Alluvial"] },
+      "Mango": { temp:[24,35], humidity:[40,60], sunlight:[8,10], moisture:[40,60], soils:["Alluvial","Loamy","Well-drained"] },
+      "Coffee": { temp:[18,26], humidity:[60,80], sunlight:[4,6], moisture:[55,75], soils:["Loamy","Alluvial","Well-drained"] },
+
+      "Aloe Vera": { temp:[18,32], humidity:[10,40], sunlight:[6,12], moisture:[10,30], soils:["Sandy","Sandy Loam","Well-drained"] },
+      "Saguaro Cactus": { temp:[20,38], humidity:[10,35], sunlight:[10,12], moisture:[10,25], soils:["Sandy","Well-drained"] },
+
+      "Rice": { temp:[20,32], humidity:[60,90], sunlight:[6,10], moisture:[80,100], soils:["Clay Loam","Alluvial"] },
+      "Wheat": { temp:[10,24], humidity:[40,65], sunlight:[6,10], moisture:[35,55], soils:["Loamy","Alluvial","Clay Loam"] },
+
+      "Vanilla": { temp:[21,32], humidity:[70,85], sunlight:[3,6], moisture:[60,80], soils:["Loamy","Well-drained"] },
+      "Cardamom": { temp:[18,28], humidity:[70,90], sunlight:[3,5], moisture:[65,85], soils:["Loamy","Alluvial"] },
+
+      "Blueberry": { temp:[12,24], humidity:[45,70], sunlight:[6,8], moisture:[45,60], soils:["Acidic","Peaty","Sandy Loam"] },
+      "Chia": { temp:[16,30], humidity:[30,60], sunlight:[6,10], moisture:[30,50], soils:["Well-drained","Sandy Loam","Loamy"] }
+    };
+
+    // Build PLANTS
+    const PLANTS = PLANT_INDEX.map(([name, cat]) => {
+      const base = JSON.parse(JSON.stringify(TEMPLATES[cat] || { temp:[15,30], humidity:[30,70], sunlight:[4,8], moisture:[30,60], soils:["Loamy"] }));
+      const p = { name, temp: base.temp, humidity: base.humidity, sunlight: base.sunlight, moisture: base.moisture, soils: base.soils };
+      if (OVERRIDES[name]) Object.assign(p, OVERRIDES[name]);
+      return p;
+    });
+
+    /* ========== IOT SIMULATION (biased humidity toward 20-40% ideal) ========== */
+    let lastConditions = null;
+    let currentConditions = null;
+
+    function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+    async function fetchIoT(){
+      // temperature 15-38
+      const temp = randInt(15,38);
+      // soil moisture 10-85
+      const soilMoisture = randInt(10,85);
+      // sunlight 2-12 hours
+      const sunlight = randInt(2,12);
+
+      // humidity bias toward IDEAL 20-40%
+      const roll = Math.random();
+      let humidity;
+      if(roll < 0.65){
+        // 65% chance to be inside ideal band 20-40
+        humidity = randInt(20,40);
+      } else if (roll < 0.9){
+        // 25% chance moderate outside
+        humidity = randInt(15,55);
+      } else {
+        // 10% chance extreme
+        humidity = randInt(10,85);
+      }
+
+      const soils = ["Loamy","Sandy","Sandy Loam","Clay Loam","Well-drained","Acidic","Peaty","Alluvial","Bark Mix","Chalky"];
+      const soilType = soils[randInt(0, soils.length-1)];
+
+      // Simulate fetch — replace with real device fetch if available
+      lastConditions = currentConditions;
+      currentConditions = { temp, soilMoisture, sunlight, humidity, soilType };
+
+      renderIoT(currentConditions, lastConditions);
+      renderRecommendations();
+    }
+
+    /* ========== RENDER / LOGIC ========== */
+    function renderIoT(c, prev){
+      const el = document.getElementById('iot');
+      el.innerHTML = `
+        <div class="kv">
+          <div class="item"><div class="label">Temperature</div><div class="value">🌡️ ${c.temp}°C</div></div>
+          <div class="item"><div class="label">Humidity</div><div class="value">🌫️ ${c.humidity}%</div></div>
+          <div class="item"><div class="label">Sunlight</div><div class="value">🌞 ${c.sunlight} h/day</div></div>
+          <div class="item"><div class="label">Soil Moisture</div><div class="value">💧 ${c.soilMoisture}%</div></div>
+          <div class="item"><div class="label">Soil Type</div><div class="value">🧪 ${c.soilType}</div></div>
+        </div>
+      `;
+
+      const alerts = [];
+      if(prev){
+        const dT = c.temp - prev.temp;
+        if(Math.abs(dT) >= 4) alerts.push(`Temperature changed by ${dT>0?'+':''}${dT}°C since last reading.`);
+        const dH = c.humidity - prev.humidity;
+        if(Math.abs(dH) >= 10) alerts.push(`Humidity changed by ${dH>0?'+':''}${dH}%.`);
+        const dM = c.soilMoisture - prev.soilMoisture;
+        if(Math.abs(dM) >= 10) alerts.push(`Soil moisture changed by ${dM>0?'+':''}${dM}%.`);
+      }
+
+      const zone = comfortNote(c);
+      const alertBox = document.getElementById('iotAlerts');
+      alertBox.innerHTML = `
+        <div class="alert ${(c.temp>=18&&c.temp<=30 && c.humidity>=20&&c.humidity<=40 && c.sunlight>=6&&c.sunlight<=9 && c.soilMoisture>=35&&c.soilMoisture<=70) ? 'ok' : ''}">
+          ${zone}
+        </div>
+        ${alerts.map(a=>`<div class='alert'>⚠️ ${a}</div>`).join('')}
+      `;
+      document.getElementById('whatIf').innerHTML =
+        'If temp rises >30°C, consider shade cloth and evening watering. If humidity >40%, increase airflow to reduce fungal risk. If humidity <20%, mist or group plants to raise local humidity. If soil moisture <30%, irrigate; if >75%, improve drainage.';
+    }
+
+    function comfortNote(c){
+      // IDEAL humidity now 20-40% per your instruction
+      const idealMin = 20, idealMax = 40;
+      const ok = (c.temp>=18 && c.temp<=30) && (c.humidity>=idealMin && c.humidity<=idealMax) && (c.sunlight>=6 && c.sunlight<=9) && (c.soilMoisture>=35 && c.soilMoisture<=70);
+      if(ok) return `✅ Conditions are generally favorable (ideal humidity ${idealMin}–${idealMax}%).`;
+      let notes = [];
+      if(c.temp < 18) notes.push("Low temp — prefer cool-season crops or cover warm-season plants.");
+      if(c.temp > 30) notes.push("High temp — add shade cloth or water in evenings.");
+      if(c.humidity < idealMin) notes.push(`Air is dry (below ${idealMin}%) — mist, group plants, or use humidifier for sensitive species.`);
+      if(c.humidity > idealMax) notes.push(`Humidity high (above ${idealMax}%) — increase airflow to prevent fungal disease.`);
+      if(c.sunlight < 6) notes.push("Low light — pick shade-tolerant plants or use grow lights.");
+      if(c.sunlight > 10) notes.push("Very high sun — add shade or mulch to protect roots.");
+      if(c.soilMoisture < 30) notes.push("Soil dry — irrigate and mulch.");
+      if(c.soilMoisture > 75) notes.push("Soil waterlogged — improve drainage or repot.");
+      return notes.join(" ");
+    }
+
+    function perfectlyMatches(p,c){
+      const tempOk = c.temp>=p.temp[0] && c.temp<=p.temp[1];
+      const sunOk = c.sunlight>=p.sunlight[0] && c.sunlight<=p.sunlight[1];
+      const humOk = c.humidity>=p.humidity[0] && c.humidity<=p.humidity[1];
+      const soilOk = !p.soils || p.soils.includes(c.soilType);
+      const moistOk = !p.moisture || (c.soilMoisture>=p.moisture[0] && c.soilMoisture<=p.moisture[1]);
+      return tempOk && sunOk && humOk && soilOk && moistOk;
+    }
+
+    function renderRecommendations(){
+      const list = document.getElementById('recs');
+      if(!currentConditions){ list.innerHTML = "<li class='helper'>Awaiting sensor data…</li>"; return; }
+      const perfect = PLANTS.filter(p=>perfectlyMatches(p,currentConditions)).slice(0,60);
+      document.getElementById('recCount').textContent = perfect.length;
+      if(perfect.length===0){
+        list.innerHTML = "<li class='helper'>❌ No perfect matches right now. Try adjusting shade/irrigation or search a plant to see its exact needs.</li>";
+      } else {
+        list.innerHTML = perfect.map(p=>`<li><b>${p.name}</b></li>`).join('');
+      }
+    }
+
+    /* ========== SEARCH (FUZZY) ========== */
+    function norm(s){ return (s||'').toLowerCase().trim(); }
+    function fuzzyFind(q){
+      const n = norm(q);
+      if(!n) return null;
+      let hit = PLANTS.find(p => norm(p.name) === n);
+      if(hit) return hit;
+      hit = PLANTS.find(p => norm(p.name).startsWith(n));
+      if(hit) return hit;
+      hit = PLANTS.find(p => norm(p.name).includes(n));
+      if(hit) return hit;
+      return null;
+    }
+
+    function searchPlant(){
+      const q = document.getElementById('plantInput').value;
+      const panel = document.getElementById('plantPanel');
+      const p = fuzzyFind(q);
+      if(!p){ panel.innerHTML = "<div class='alert'>❌ Plant not found in database.</div>"; document.getElementById('fitNote').innerHTML=''; return; }
+
+      panel.innerHTML = `
+        <div class="kv three">
+          <div class="item"><div class="label">Plant</div><div class="value">🌿 ${p.name}</div></div>
+          <div class="item"><div class="label">Temperature</div><div class="value">🌡️ ${p.temp[0]}–${p.temp[1]}°C</div></div>
+          <div class="item"><div class="label">Humidity</div><div class="value">🌫️ ${p.humidity[0]}–${p.humidity[1]}%</div></div>
+          <div class="item"><div class="label">Sunlight</div><div class="value">🌞 ${p.sunlight[0]}–${p.sunlight[1]} h/day</div></div>
+          <div class="item"><div class="label">Soil Moisture</div><div class="value">💧 ${p.moisture[0]}–${p.moisture[1]}%</div></div>
+          <div class="item"><div class="label">Soil Types</div><div class="value">🧪 ${p.soils.join(', ')}</div></div>
+        </div>
+      `;
+      if(currentConditions){
+        const ok = perfectlyMatches(p,currentConditions);
+        document.getElementById('fitNote').innerHTML = ok ? "<div class='alert ok'>✅ Fits your current conditions.</div>" : mismatchAdvice(p,currentConditions);
+      } else {
+        document.getElementById('fitNote').innerHTML = "<div class='helper'>Refresh sensors to compare against live conditions.</div>";
+      }
+    }
+
+    function mismatchAdvice(p,c){
+      const notes = [];
+      if(c.temp < p.temp[0]) notes.push(`Raise temperature to ≥ ${p.temp[0]}°C (greenhouse/cloche).`);
+      if(c.temp > p.temp[1]) notes.push(`Lower temperature to ≤ ${p.temp[1]}°C (shade/irrigate at night).`);
+      if(c.humidity < p.humidity[0]) notes.push(`Increase humidity to ≥ ${p.humidity[0]}% (mist, pebble tray, humidifier).`);
+      if(c.humidity > p.humidity[1]) notes.push(`Reduce humidity to ≤ ${p.humidity[1]}% (increase airflow).`);
+      if(c.sunlight < p.sunlight[0]) notes.push(`Increase light to ≥ ${p.sunlight[0]} h/day (move to sunnier spot).`);
+      if(c.sunlight > p.sunlight[1]) notes.push(`Reduce light to ≤ ${p.sunlight[1]} h/day (provide shade).`);
+      if(c.soilMoisture < p.moisture[0]) notes.push(`Irrigate to soil moisture ≥ ${p.moisture[0]}% and add mulch.`);
+      if(c.soilMoisture > p.moisture[1]) notes.push(`Improve drainage to soil moisture ≤ ${p.moisture[1]}% (perlite, raised bed).`);
+      if(p.soils && !p.soils.includes(c.soilType)) notes.push(`Prefer soil types: ${p.soils.join(', ')} (current: ${c.soilType}).`);
+      return `<div class="alert">⚠️ Not a perfect fit:<br>${notes.map(n=>'• '+n).join('<br>')}</div>`;
+    }
+
+    function suggestTrending(){
+      const trending = ["Basil","Avocado","Dragon Fruit","Blueberry","Vanilla","Cacao","Cardamom","Coffee","Chili Pepper","Rosemary","Lavender","Mango","Banana","Strawberry","Rice"];
+      const picks = trending.map(name => PLANTS.find(p=>p.name===name)).filter(Boolean).slice(0,8).map(p=>`<span class="badge">${p.name}</span>`).join('');
+      const panel = document.getElementById('plantPanel');
+      panel.innerHTML = `<div class="helper">Trending picks:<br>${picks}</div>`; document.getElementById('fitNote').innerHTML='';
+    }
+
+    // On load: fetch IoT once
+    fetchIoT();
+
+    // expose functions to console if needed
+    window.fetchIoT = fetchIoT; window.searchPlant = searchPlant; window.suggestTrending = suggestTrending;
+
+    // small safety: re-render recommendations when currentConditions changes internally
+    (function poller(){
+      setInterval(()=>{ if(!currentConditions) fetchIoT(); }, 30000); // try refresh every 30s if not already loaded
+    })();
+  </script>
+</body>
+</html>

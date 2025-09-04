@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plant Suggestions - Garden Buddy</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: url('https://images.unsplash.com/photo-1465146633011-14f18c72b735?auto=format&fit=crop&w=1600&q=80') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+    .overlay { background: rgba(0,0,0,0.75); min-height: 100vh; }
+    header {
+      background: rgba(40,40,40,0.4); backdrop-filter: blur(10px);
+      padding: 1rem 2rem; display: flex; justify-content: space-between;
+      align-items: center; border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    header h1 { margin: 0; font-size: 1.5rem; color: #c5e1a5; }
+    header nav a { color: white; margin-left: 20px; text-decoration: none; font-weight: bold; }
+    .hero { text-align: center; padding: 3rem 1rem 2rem; }
+    .hero h2 { font-size: 2.2rem; margin: 0; color: #aed581; }
+    .selection-box {
+      max-width: 900px; margin: auto; background: rgba(255,255,255,0.08);
+      padding: 2rem; border-radius: 16px; text-align: center;
+    }
+    select, button {
+      padding: 0.8rem 1rem; margin: 0.5rem;
+      border-radius: 8px; border: none; font-size: 1rem; cursor: pointer;
+    }
+    button { background: #2e7d32; color: white; font-weight: bold; }
+    button:hover { background: #1b5e20; }
+    .steps { display: flex; justify-content: center; gap: 10px; margin: 1rem 0 2rem; }
+    .step { background: rgba(255,255,255,0.15); padding: 0.5rem 1rem; border-radius: 20px; }
+    .step.active { background: #66bb6a; color: #000; font-weight: bold; }
+    .plants {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr));
+      gap: 1.5rem; margin-top: 2rem; padding: 0 1rem;
+    }
+    .plant-card {
+      background: rgba(255,255,255,0.12); padding: 1rem;
+      border-radius: 12px; text-align: center; backdrop-filter: blur(6px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4); opacity: 0; transform: translateY(20px);
+      transition: all 0.4s ease;
+    }
+    .plant-card.show { opacity: 1; transform: translateY(0); }
+    .plant-card img { width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 0.8rem; }
+    .plant-card h3 { margin: 0.5rem 0; color: #c5e1a5; }
+    footer { text-align: center; padding: 1rem; background: rgba(40,40,40,0.8); margin-top: 3rem; border-radius: 12px 12px 0 0; }
+  </style>
+</head>
+<body>
+<div class="overlay">
+  <header>
+    <h1>Garden Buddy</h1>
+    <nav>
+      <a href="#">Dashboard</a><a href="#">Reports</a><a href="#">Advisor</a><a href="#">Shop</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>🌍 Smart Plant Suggestions</h2>
+    <p>Get plants that thrive in your exact region & climate.</p>
+  </section>
+
+  <div class="selection-box">
+    <h3>Select Your Location</h3>
+    <div class="steps">
+      <div class="step" id="step1">Continent</div>
+      <div class="step" id="step2">Country</div>
+      <div class="step" id="step3">State</div>
+      <div class="step" id="step4">Suggestions</div>
+    </div>
+
+    <select id="continent" onchange="loadCountries(); highlightStep(1)">
+      <option value="">-- Select Continent --</option>
+      <option value="asia">Asia</option>
+      <option value="europe">Europe</option>
+    </select>
+
+    <select id="country" onchange="loadStates(); highlightStep(2)">
+      <option value="">-- Select Country --</option>
+    </select>
+
+    <select id="state" onchange="highlightStep(3)">
+      <option value="">-- Select State/Region --</option>
+    </select>
+
+    <br><button onclick="showSuggestions()">Get Suggestions</button>
+  </div>
+
+  <div class="plants" id="plantSuggestions"></div>
+
+  <footer>🌿 Garden Buddy © 2025 | Smart Gardening Made Simple</footer>
+</div>
+
+<script>
+  // Real climate mapping
+  const data = {
+    asia: {
+      india: {
+        rajasthan: "hot", kerala: "tropical", himachal: "cool",
+        gujarat: "semiarid", tamilnadu: "tropical", punjab: "mild",
+        assam: "humid", maharashtra: "mild", delhi: "semiarid",
+        kashmir: "cold"
+      },
+      japan: { hokkaido: "cold", tokyo: "mild" }
+    },
+    europe: {
+      france: { paris: "mild", nice: "hot" },
+      germany: { bavaria: "cool", berlin: "mild" }
+    }
+  };
+
+  const plantData = {
+    hot: [
+      { name: "Chili Peppers", img: "https://images.unsplash.com/photo-1592928302705-09d32e3708fc?auto=format&fit=crop&w=600&q=80", desc: "Thrives in hot, sunny climates." },
+      { name: "Tomatoes", img: "https://images.unsplash.com/photo-1567306226416-28f0efdc88ce?auto=format&fit=crop&w=600&q=80", desc: "Full sun, tolerates heat well." },
+      { name: "Sunflowers", img: "//https://images.unsplash.com/photo-1506748686214-e9df14d4d9d0?auto=format&fit=crop&w=600&q=80", desc: "Perfect for hot summers." },
+      { name: "Okra", img: "https://images.unsplash.com/photo-1627556702478-6f3a4b5f7b1d?auto=format&fit=crop&w=600&q=80", desc: "Common warm-climate crop." }
+    ],
+    tropical: [
+      { name: "Bananas", img: "https://images.unsplash.com/photo-1615485747339-45eaddb7ab2b?auto=format&fit=crop&w=600&q=80", desc: "Grows in tropical, humid climates." },
+      { name: "Coconut", img: "https://images.unsplash.com/photo-1598032893200-72c3e7b31a0c?auto=format&fit=crop&w=600&q=80", desc: "Needs coastal tropical weather." },
+      { name: "Pineapples", img: "https://images.unsplash.com/photo-1582281298059-dc5a9bf7eeb2?auto=format&fit=crop&w=600&q=80", desc: "Loves warm tropical rains." },
+      { name: "Papayas", img: "https://images.unsplash.com/photo-1597300990466-3c6a2a444ef0?auto=format&fit=crop&w=600&q=80", desc: "Grows well in humid tropics." }
+    ],
+    cool: [
+      { name: "Spinach", img: "https://images.unsplash.com/photo-1604908176997-7a42038dbe0d?auto=format&fit=crop&w=600&q=80", desc: "Best in cool, moist soil." },
+      { name: "Broccoli", img: "https://images.unsplash.com/photo-1604908177520-d92b0e9c5e77?auto=format&fit=crop&w=600&q=80", desc: "Cold-hardy, nutritious crop." },
+      { name: "Peas", img: "https://images.unsplash.com/photo-1625470927487-2c0d9a918368?auto=format&fit=crop&w=600&q=80", desc: "Grows well in cool weather." },
+      { name: "Cabbage", img: "https://images.unsplash.com/photo-1625479221862-4ee6e7e1b2a7?auto=format&fit=crop&w=600&q=80", desc: "Prefers cold climate." }
+    ],
+    semiarid: [
+      { name: "Millets", img: "https://images.unsplash.com/photo-1599045469866-0d92c3a95a41?auto=format&fit=crop&w=600&q=80", desc: "Resistant to drought, grows in dry areas." },
+      { name: "Sorghum", img: "https://images.unsplash.com/photo-1620052685943-5460f1c8d26a?auto=format&fit=crop&w=600&q=80", desc: "Thrives in semi-arid zones." },
+      { name: "Cotton", img: "https://images.unsplash.com/photo-1613928220242-c1a5cf4b0d89?auto=format&fit=crop&w=600&q=80", desc: "Popular crop for dry regions." },
+      { name: "Mustard", img: "https://images.unsplash.com/photo-1615922824740-85d3c1d2ad8d?auto=format&fit=crop&w=600&q=80", desc: "Suitable for dry semi-arid climates." }
+    ],
+    mild: [
+      { name: "Basil", img: "https://images.unsplash.com/photo-1587049352851-c1c9b1c8d30e?auto=format&fit=crop&w=600&q=80", desc: "Best in warm but not extreme climate." },
+      { name: "Lettuce", img: "https://images.unsplash.com/photo-1601004890684-d8cbf643f5f2?auto=format&fit=crop&w=600&q=80", desc: "Grows well in mild weather." },
+      { name: "Cucumbers", img: "https://images.unsplash.com/photo-1622030586544-1b8b3d299c24?auto=format&fit=crop&w=600&q=80", desc: "Prefers moderate temperatures." },
+      { name: "Mint", img: "https://images.unsplash.com/photo-1587740896339-b0f8625995c0?auto=format&fit=crop&w=600&q=80", desc: "Easily grows in mild climates." }
+    ],
+    cold: [
+      { name: "Apples", img: "https://images.unsplash.com/photo-1601924757223-6fcb2e3da893?auto=format&fit=crop&w=600&q=80", desc: "Best in temperate & cold climates." },
+      { name: "Cherries", img: "https://images.unsplash.com/photo-1502741338009-cac2772e18bc?auto=format&fit=crop&w=600&q=80", desc: "Grows well in cold weather." },
+      { name: "Strawberries", img: "https://images.unsplash.com/photo-1497048679117-1a0e6bfb89dd?auto=format&fit=crop&w=600&q=80", desc: "Sweet fruit for colder regions." },
+      { name: "Carrots", img: "https://images.unsplash.com/photo-1560807707-8cc77767d783?auto=format&fit=crop&w=600&q=80", desc: "Root crop for cold soils." }
+    ]
+  };
+
+  function loadCountries() {
+    const continent = document.getElementById("continent").value;
+    const countrySelect = document.getElementById("country");
+    countrySelect.innerHTML = "<option value=''>-- Select Country --</option>";
+    if (continent && data[continent]) {
+      for (let country in data[continent]) {
+        countrySelect.innerHTML += `<option value="${country}">${country}</option>`;
+      }
+    }
+    document.getElementById("state").innerHTML = "<option value=''>-- Select State/Region --</option>";
+  }
+
+  function loadStates() {
+    const continent = document.getElementById("continent").value;
+    const country = document.getElementById("country").value;
+    const stateSelect = document.getElementById("state");
+    stateSelect.innerHTML = "<option value=''>-- Select State/Region --</option>";
+    if (continent && country && data[continent][country]) {
+      for (let state in data[continent][country]) {
+        stateSelect.innerHTML += `<option value="${state}">${state}</option>`;
+      }
+    }
+  }
+
+  function setClimate() {
+    const continent = document.getElementById("continent").value;
+    const country = document.getElementById("country").value;
+    const state = document.getElementById("state").value;
+    return data[continent]?.[country]?.[state];
+  }
+
+  function showSuggestions() {
+    const climate = setClimate();
+    const container = document.getElementById("plantSuggestions");
+    container.innerHTML = "";
+    if (!climate) {
+      alert("Please select all fields.");
+      return;
+    }
+    highlightStep(4);
+    plantData[climate].forEach((plant, index) => {
+      const card = document.createElement("div");
+      card.className = "plant-card";
+      card.innerHTML = `
+        <img src="${plant.img}" alt="${plant.name}">
+        <h3>${plant.name}</h3>
+        <p>${plant.desc}</p>
+      `;
+      container.appendChild(card);
+      setTimeout(() => card.classList.add("show"), index * 200);
+    });
+  }
+
+  function highlightStep(step) {
+    document.querySelectorAll(".step").forEach((el, i) => {
+      el.classList.remove("active");
+      if (i < step) el.classList.add("active");
+    });
+  }
+</script>
+</body>
+</html>

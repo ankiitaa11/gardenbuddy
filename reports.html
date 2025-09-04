@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports - Garden Buddy</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      background: url('wallpaer.png') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+    .overlay {
+      background: rgba(0,0,0,0.55);
+      min-height: 100vh;
+      padding-bottom: 2rem;
+    }
+
+    header {
+      background: rgba(40,40,40,0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: white;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    header .logo-section {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header .logo-section img {
+      height: 35px;
+      width: 35px;
+      border-radius: 50%;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+    }
+
+    header nav a {
+      color: white;
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+
+    header nav a:hover {
+      opacity: 0.8;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(250px,1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 1.5rem;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      font-size: 1.2rem;
+      color: #a5d6a7;
+    }
+
+    .bar {
+      height: 20px;
+      background: #1b5e20;
+      border-radius: 6px;
+      margin-top: 8px;
+      transition: width 0.6s;
+    }
+
+    .circle {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 8px solid rgba(255,255,255,0.2);
+      border-top-color: #66bb6a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1rem auto;
+      font-weight: bold;
+    }
+
+    .ai-box {
+      margin-top: 2rem;
+      background: rgba(255,255,255,0.1);
+      padding: 1.5rem;
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      resize: vertical;
+      font-size: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    button {
+      margin-top: 1rem;
+      background: #2e7d32;
+      color: white;
+      border: none;
+      padding: 0.8rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #1b5e20;
+    }
+
+    .response {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      white-space: pre-line;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <header>
+      <div class="logo-section">
+        <img src="gblogo2.png" alt="Garden Buddy Logo">
+        <h1>Garden Buddy • Reports</h1>
+      </div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="journal.html">Journal</a>
+        <a href="advisor.html">Advisor</a>
+        <a href="shop.html">Shop</a>
+        <a href="cart.html">Cart</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="cards">
+        <div class="card">
+          <h2>Soil Health</h2>
+          <p>Moisture: <span id="soilValue">0%</span></p>
+          <div class="bar" id="soilBar"></div>
+        </div>
+
+        <div class="card">
+          <h2>Weather</h2>
+          <p>🌡 Temperature: <span id="tempValue">--</span>°C</p>
+          <p>☀ Sunlight: <span id="sunValue">--</span> hrs/day</p>
+        </div>
+
+        <div class="card">
+          <h2>Watering</h2>
+          <p>Frequency: <span id="waterValue">--</span> times/week</p>
+        </div>
+
+        <div class="card">
+          <h2>Plant Health</h2>
+          <div class="circle" id="healthCircle">--%</div>
+        </div>
+      </div>
+
+      <!-- Custom Report Generator -->
+      <div class="ai-box">
+        <h2>📊 Custom Report Generator</h2>
+        <label for="reportType">Choose Report Type:</label>
+        <select id="reportType">
+          <option value="">-- Select an option --</option>
+          <option value="weekly">Weekly Summary</option>
+          <option value="monthly">Monthly Summary</option>
+          <option value="watering">Watering Recommendations</option>
+          <option value="fertilizer">Fertilizer Suggestions</option>
+          <option value="alerts">Critical Alerts</option>
+        </select>
+        <textarea id="reportInput" placeholder="Or enter a custom request..."></textarea>
+        <button onclick="generateReport()">Get Report</button>
+        <div class="response" id="aiResponse" style="display:none"></div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Generate random mock values
+    let soil, temp, sun, water, health;
+    function loadData() {
+      soil = Math.floor(Math.random()*40)+60; 
+      temp = Math.floor(Math.random()*10)+20; 
+      sun = Math.floor(Math.random()*4)+4;    
+      water = Math.floor(Math.random()*3)+2;  
+      health = Math.floor(Math.random()*20)+70;
+
+      document.getElementById("soilValue").textContent = soil+"%";
+      document.getElementById("soilBar").style.width = soil+"%";
+      document.getElementById("tempValue").textContent = temp;
+      document.getElementById("sunValue").textContent = sun;
+      document.getElementById("waterValue").textContent = water;
+      document.getElementById("healthCircle").textContent = health+"%";
+    }
+    loadData();
+
+    function generateReport() {
+      const type = document.getElementById("reportType").value;
+      const input = document.getElementById("reportInput").value.trim();
+      const responseBox = document.getElementById("aiResponse");
+
+      let output = "";
+
+      if (input) {
+        output = "📋 Custom Report for: " + input +
+          "\n• Soil moisture: " + soil + "%" +
+          "\n• Temperature: " + temp + "°C" +
+          "\n• Sunlight: " + sun + " hrs/day" +
+          "\n• Watering: " + water + " times/week" +
+          "\n• Health index: " + health + "%";
+      } else {
+        switch(type) {
+          case "weekly":
+            output = "📅 Weekly Summary:\n" +
+                     "- Soil moisture stayed around " + soil + "%.\n" +
+                     "- Average temperature was " + temp + "°C.\n" +
+                     "- Sunlight exposure averaged " + sun + " hrs/day.\n" +
+                     "- Watering frequency: " + water + " times this week.\n" +
+                     "- Health index: " + health + "%.";
+            break;
+          case "monthly":
+            output = "📅 Monthly Summary:\n" +
+                     "- Soil moisture trend: stable around " + soil + "%.\n" +
+                     "- Avg temperature: " + temp + "°C with mild variation.\n" +
+                     "- Sunlight consistent at ~" + sun + " hrs/day.\n" +
+                     "- Plant health improved " + (health-5) + "% → " + health + "% this month.";
+            break;
+          case "watering":
+            let waterAdvice = soil < 50 ? "Increase watering to 4–5 times/week." : "Current schedule is good.";
+            output = "💧 Watering Recommendations:\n" +
+                     "- Current frequency: " + water + " times/week.\n" +
+                     "- Soil moisture: " + soil + "%.\n" +
+                     "- Advice: " + waterAdvice;
+            break;
+          case "fertilizer":
+            let fertAdvice = health < 75 ? 
+              "Add nitrogen-rich fertilizer to boost growth." : 
+              "Maintain with compost every 2 weeks.";
+            output = "🌱 Fertilizer Suggestions:\n" +
+                     "- Current health index: " + health + "%.\n" +
+                     "- Recommendation: " + fertAdvice;
+            break;
+          case "alerts":
+            output = "⚠️ Critical Alerts:\n" +
+                     (soil < 50 ? "- Soil moisture low! Water immediately.\n" : "- Soil moisture adequate.\n") +
+                     (temp > 30 ? "- High temperature risk: provide shade.\n" : "- Temperature is safe.\n") +
+                     (sun > 8 ? "- Too much sunlight! Reduce exposure.\n" : "- Sunlight within safe range.\n") +
+                     (health < 70 ? "- Plant under stress: take corrective action.\n" : "- Plant health is stable.\n");
+            break;
+          default:
+            output = "⚠️ Please select a report type or enter a custom request.";
+        }
+      }
+
+      responseBox.textContent = output;
+      responseBox.style.display = "block";
+    }
+  </script>
+</body>
+</html>

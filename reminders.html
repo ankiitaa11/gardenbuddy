@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Reminders - Garden Buddy</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --overlay: rgba(0, 0, 0, 0.55);
+      --text-light: #ffffff;
+    }
+    .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px; /* space between logo and text */
+}
+.logo img {
+  height: 40px;  /* adjust size as needed */
+  width: 40px;   /* keep it square */
+  border-radius: 50%; /* optional: make it rounded */
+}
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1500&q=80') no-repeat center center/cover;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      color: var(--text-light);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 40px;
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo img {
+      height: 35px;
+      width: 35px;
+      border-radius: 50%;
+    }
+
+    .logo h1 {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    header a {
+      color: var(--text-light);
+      text-decoration: none;
+      font-weight: bold;
+      margin-left: 20px;
+    }
+
+    main {
+      max-width: 600px;
+      margin: 2rem auto;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      padding: 2rem;
+      border-radius: 15px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    main h2, main h3 {
+      margin-bottom: 1rem;
+      color: #a5d6a7;
+      text-align: center;
+    }
+
+    input, button {
+      width: 100%;
+      margin: 0.5rem 0;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+    }
+
+    input {
+      background: rgba(255, 255, 255, 0.9);
+      color: #333;
+    }
+
+    button {
+      background-color: var(--primary);
+      color: var(--text-light);
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #1b5e20;
+    }
+
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 1rem;
+    }
+
+    li {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(6px);
+      margin: 0.5rem 0;
+      padding: 0.75rem;
+      border-radius: 8px;
+      color: var(--text-light);
+      font-size: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      margin-top: auto;
+      background: rgba(0, 0, 0, 0.4);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <img src="gblogo2.png" alt="Garden Buddy Logo">
+      <h1>Garden Buddy</h1>
+    </div>
+    <nav>
+      <a href="dashboard.html"> Dashboard</a>
+      <a href="reminder.html"> Reminders</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2>Set a New Reminder</h2>
+    <form id="reminderForm">
+      <input type="text" placeholder="e.g., Water the roses at 7 AM" required>
+      <button type="submit">Add Reminder</button>
+    </form>
+    <h3>Your Reminders</h3>
+    <ul id="reminderList"></ul>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 Garden Buddy. All rights reserved.</p>
+  </footer>
+
+  <script>
+    const form = document.getElementById('reminderForm');
+    const list = document.getElementById('reminderList');
+
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const input = form.querySelector('input');
+      const reminderText = input.value.trim();
+
+      if (reminderText) {
+        const item = document.createElement('li');
+        item.textContent = reminderText;
+        list.appendChild(item);
+        input.value = '';
+      }
+    });
+  </script>
+</body>
+</html>

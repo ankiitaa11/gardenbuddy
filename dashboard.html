@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garden Buddy • Dashboard</title>
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <style>
+    :root {
+      --card: rgba(255, 255, 255, 0.1);
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #2e7d32;
+      --accent-2: #7bc47f;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--ink);
+      background: url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1500&q=80') no-repeat center/cover;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.55);
+      z-index: -1;
+    }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 18px;
+      color: var(--ink);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+    }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+    }
+
+    .grow { flex: 1 }
+
+    .search {
+      max-width: 520px;
+      width: 100%;
+      position: relative;
+    }
+
+    .search input {
+      width: 100%;
+      padding: 12px 42px 12px 40px;
+      border-radius: 999px;
+      border: none;
+      outline: none;
+    }
+
+    .search i {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(6px);
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .nav {
+      display: flex;
+      gap: 10px;
+      overflow: auto hidden;
+      padding: 10px 18px 14px;
+    }
+
+    .nav a {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(6px);
+    }
+
+    .nav a.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr .85fr;
+      gap: 22px;
+      align-items: stretch;
+      padding: 22px 18px;
+    }
+
+    @media (max-width:860px) {
+      .hero { grid-template-columns:1fr }
+    }
+
+    .hero-card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      backdrop-filter: blur(8px);
+    }
+
+    @media (max-width:680px) {
+      .hero-card { grid-template-columns:1fr }
+    }
+
+    .hero-art {
+      background: rgba(0,0,0,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .hero-art img {
+      width: 92%;
+      max-height: 320px;
+      object-fit: cover;
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+
+    .hero-copy { padding:28px }
+
+    .eyebrow {
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      font-size: .78rem;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .hero h1 {
+      margin: .35rem 0 .6rem;
+      line-height: 1.1;
+      font-size: clamp(1.6rem,3.5vw,2.6rem);
+    }
+
+    .hero p {
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .cta {
+      display: inline-flex;
+      gap: 10px;
+      align-items: center;
+      text-decoration: none;
+      padding: 12px 16px;
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      color: #fff;
+      border-radius: 12px;
+      font-weight: 800;
+      box-shadow: 0 10px 20px rgba(0,0,0,.12);
+    }
+
+    .cta.secondary {
+      background: transparent;
+      color: var(--accent-2);
+      border: 2px solid var(--accent-2);
+    }
+
+    /* Cards / Stats */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0,1fr));
+      gap: 16px;
+      padding: 0 18px 8px;
+    }
+
+    @media (max-width:960px) {
+      .stats { grid-template-columns: repeat(2,1fr) }
+    }
+
+    @media (max-width:520px) {
+      .stats { grid-template-columns:1fr }
+    }
+
+    .stat {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .stat h4 {
+      margin: 0 0 6px;
+      font-size: .95rem;
+      color: var(--muted);
+    }
+
+    .value {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      font-size: 1.4rem;
+    }
+
+    .bar {
+      height: 10px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .bar > span {
+      display: block;
+      height: 100%;
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+    }
+
+    /* Main Grid */
+    .grid {
+      padding: 18px;
+      display: grid;
+      gap: 18px;
+      grid-template-columns: 2fr 1fr;
+    }
+
+    @media (max-width:1100px) {
+      .grid { grid-template-columns:1fr }
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+      color: #a5d6a7;
+    }
+
+    .list {
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.7;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff7cc;
+      color: #654c00;
+      font-weight: 800;
+      margin: 4px 6px 0 0;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255,0,0,0.1);
+      color: #ffb3b3;
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    /* Marketplace Preview */
+    .shop {
+      padding: 8px 18px 28px;
+    }
+
+    .shop h2 {
+      margin: 10px 0 12px;
+      padding: 0 4px;
+    }
+
+    .products {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    }
+
+    .product {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .product img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+    }
+
+    .prod-body {
+      padding: 12px;
+    }
+
+    .prod-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .price {
+      font-weight: 900;
+    }
+
+    .prod-actions {
+      display: flex;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      text-decoration: none;
+      background: linear-gradient(90deg,var(--accent),var(--accent-2));
+      color: #fff;
+      flex: 1;
+    }
+
+    .btn.ghost {
+      background: transparent;
+      color: var(--accent);
+      border: 2px solid var(--accent);
+      flex: none;
+    }
+
+    footer {
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Header -->
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <img src="gblogo2.png" alt="logo">
+        <span>Garden Buddy</span>
+      </div>
+
+      <div class="grow">
+        <div class="search" role="search">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" placeholder="Search plants, tips, or products…"/>
+        </div>
+      </div>
+
+      <button class="icon-btn" onclick="toggleTheme()" title="Toggle theme">
+        <i class="fa-regular fa-moon"></i> Theme
+      </button>
+
+      <a class="icon-btn" href="cart.html" title="Cart">
+        <i class="fa-solid fa-cart-shopping"></i> Cart
+      </a>
+
+      <a class="icon-btn" href="index.html" title="Logout">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+
+      <a class="icon-btn" href="shop.html" title="Shop">
+        <i class="fa-solid fa-cart-shopping"></i> Shop
+      </a>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <a class="active" href="dashboard.html">Dashboard</a>
+      <a href="compost1.html">Compost Manager</a>
+      <a href="advisor.html">Advisor</a>
+      <a href="reminders.html">Reminders</a>
+      <a href="journal.html">Journal</a>
+      <a href="reports.html">Reports</a>
+      <a href="soil&weather_tracker.html">Soil & Weather Tracker</a>
+      <a href="identifier.html">Identifier</a>
+      <a href="shop.html">Marketplace</a>
+      <a href="community.html">Community Place</a>
+      <a href="voiceassistant.html">Voice Assistant</a>
+       <a href="settings&profile.html">Settings</a>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-card">
+      <div class="hero-copy">
+        <div class="eyebrow">Care assistant</div>
+        <h1>Take care of your <span style="color:var(--accent)">plants</span></h1>
+        <p>Live moisture tracking, soil regeneration tips, and smart reminders — all in one friendly dashboard.</p>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px">
+          <a class="cta" href="suggestplant.html"><i class="fa-solid fa-seedling"></i> Suggest Plants</a>
+          <a class="cta secondary" href="identifier.html"><i class="fa-solid fa-camera"></i> Scan plant</a>
+        </div>
+      </div>
+
+
+      <div class="hero-art">
+        <img src="rooftop.png" alt="Plants">
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Today’s Tasks</h3>
+      <ul class="list">
+        <li>Water Basil in Balcony (due today)</li>
+        <li>Fertilize Money Plant (in 3 days)</li>
+        <li>Turn compost bin (this evening)</li>
+      </ul>
+      <div class="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Marigold looks stressed (low sunlight).
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:6px">
+  <!-- ✅ Replaced with one big highlighted button -->
+  <a class="cta" style="background:linear-gradient(90deg,#FFD700,#FFA500); color:#000; font-size:1.1rem;" href="book.html">
+    <i class="fa-solid fa-calendar-check"></i> Book Your Services Now
+  </a>
+</div>
+
+
+  </section>
+
+  <!-- Quick Stats -->
+  <section class="stats" aria-label="Quick stats">
+    <div class="stat">
+      <h4>Soil Moisture</h4>
+      <div class="value"><i class="fa-solid fa-droplet"></i> 52%</div>
+      <div class="bar"><span style="width:52%"></span></div>
+    </div>
+
+    <div class="stat">
+      <h4>Sunlight Needs</h4>
+      <div class="value"><i class="fa-regular fa-sun"></i> Medium</div>
+      <div class="bar"><span style="width:60%"></span></div>
+    </div>
+
+    <div class="stat">
+      <h4>Next Watering</h4>
+      <div class="value"><i class="fa-regular fa-clock"></i> 2 days</div>
+      <div class="bar"><span style="width:30%"></span></div>
+    </div>
+
+    <div class="stat">
+      <h4>Compost Level</h4>
+      <div class="value"><i class="fa-solid fa-recycle"></i> 80%</div>
+      <div class="bar"><span style="width:80%"></span></div>
+    </div>
+  </section>
+
+  <!-- Main Grid -->
+  <section class="grid">
+    <div class="card">
+      <h3>Soil & Plant Health</h3>
+      <p><b>AI Soil/Moisture Tracking:</b> Basil pot moisture is normal. No watering required today.</p>
+      <p><b>Soil Regeneration Tip:</b> Add mulch to retain moisture and boost microbial activity.</p>
+      <p><b>Composting Guidance:</b> C:N looks balanced. Turn bin tonight; add greens tomorrow.</p>
+      <div class="alert">
+        <i class="fa-solid fa-flask"></i>
+        Nitrogen slightly low in Bed A — consider compost tea.
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Achievements</h3>
+      <span class="badge">🌟 7-day watering streak</span>
+      <span class="badge">🌿 First harvest</span>
+      <span class="badge">💧 Perfect moisture week</span>
+    </div>
+
+    <div class="card">
+      <h3>Smart Suggestions</h3>
+      <ul class="list">
+        <li>Plant <b>spinach</b> in shaded area this week.</li>
+        <li>Try <b>sunflowers</b> along the fence for full sun.</li>
+        <li>Seasonal: start <b>mint</b> cuttings now.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <h3>Your Plants</h3>
+      <ul class="list">
+        <li>🌿 Basil — healthy</li>
+        <li>🌱 Aloe Vera — healthy</li>
+        <li>🌼 Marigold — needs more light</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Marketplace Preview -->
+  <section class="shop">
+    <h2>Shop All</h2>
+    <div class="products">
+
+      <article class="product">
+        <img src="pots.png" alt="Terracotta Pot">
+        <div class="prod-body">
+          <div class="prod-title">Terracotta Pot</div>
+          <div class="price">₹50.00</div>
+        </div>
+        <div class="prod-actions">
+          <a class="btn" href="cart.html"><i class="fa-solid fa-cart-plus"></i> Add</a>
+          <a class="btn ghost" href="shop.html">View</a>
+        </div>
+      </article>
+
+      <article class="product">
+        <img src="compost.png" alt="Compost">
+        <div class="prod-body">
+          <div class="prod-title">Organic Compost</div>
+          <div class="price">₹9.50</div>
+        </div>
+        <div class="prod-actions">
+          <a class="btn" href="cart.html"><i class="fa-solid fa-cart-plus"></i> Add</a>
+          <a class="btn ghost" href="shop.html">View</a>
+        </div>
+      </article>
+
+      <article class="product">
+        <img src="roseplant.png" alt="Rose Plant">
+        <div class="prod-body">
+          <div class="prod-title">Rose Plant</div>
+          <div class="price">₹39.00</div>
+        </div>
+        <div class="prod-actions">
+          <a class="btn" href="cart.html"><i class="fa-solid fa-cart-plus"></i> Add</a>
+          <a class="btn ghost" href="shop.html">View</a>
+        </div>
+      </article>
+
+      <article class="product">
+        <img src="wateringcan.png" alt="Watering Can">
+        <div class="prod-body">
+          <div class="prod-title">Watering Can</div>
+          <div class="price">₹139.00</div>
+        </div>
+        <div class="prod-actions">
+          <a class="btn" href="cart.html"><i class="fa-solid fa-cart-plus"></i> Add</a>
+          <a class="btn ghost" href="shop.html">View</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <footer>
+    © 2025 Garden Buddy • Grow happy 🌱
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const now = root.getAttribute('data-theme') || 'light';
+      root.setAttribute('data-theme', now === 'dark' ? 'light' : 'dark');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Plant Advisor - Garden Buddy</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --accent-2: #7bc47f;
+      --overlay: rgba(0, 0, 0, 0.55);
+      --text-light: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: url('wallpaer.png') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      color: var(--text-light);
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    /* Header */
+    header {
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+      color: var(--text-light);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    header nav a {
+      color: var(--text-light);
+      margin-left: 20px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+    header nav a:hover {
+      opacity: 0.8;
+    }
+
+    /* Main card */
+    main {
+      max-width: 700px;
+      margin: 40px auto;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      color: var(--text-light);
+    }
+
+    main h2 {
+      margin-bottom: 1rem;
+      color: #a5d6a7;
+    }
+
+    /* Inputs */
+    label {
+      font-weight: bold;
+      display: block;
+      margin-bottom: 0.5rem;
+    }
+
+    select, textarea {
+      width: 100%;
+      padding: 0.75rem;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: none;
+      margin-bottom: 1rem;
+      outline: none;
+      background: rgba(255,255,255,0.9);
+      color: #333;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+
+    button {
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1rem;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(90deg, var(--primary), var(--accent-2));
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 0.8rem;
+      transition: background 0.3s, transform 0.1s;
+    }
+
+    button:hover {
+      background: #1b5e20;
+    }
+    button:active {
+      transform: scale(0.98);
+    }
+
+    /* Response box */
+    .response {
+      margin-top: 1.5rem;
+      padding: 1.2rem;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(6px);
+      border-radius: 8px;
+      font-size: 1rem;
+      line-height: 1.4;
+      animation: fadeIn 0.4s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .back-btn {
+      display: inline-block;
+      margin-bottom: 1rem;
+      text-decoration: none;
+      color: #a5d6a7;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <h1>🌿 AI Plant Advisor</h1>
+    <nav>
+      <a href="home.html">🏠 Home</a>
+      <a href="shop.html">🛒 Shop</a>
+      <a href="cart.html">🧺 Cart</a>
+      <a href="dashboard.html">📊 Dashboard</a>
+    </nav>
+  </header>
+
+  <!-- Advisor Section -->
+  <main>
+    <a href="dashboard.html" class="back-btn">⬅ Back to Dashboard</a>
+    <h2>Ask a Plant Question</h2>
+    <form id="advisorForm">
+      <label for="issue">Select a common issue:</label>
+      <select id="issue">
+        <option value="">-- Choose an issue --</option>
+        <option value="yellow-leaves">Leaves turning yellow</option>
+        <option value="wilting">Plant wilting</option>
+        <option value="brown-spots">Brown spots on leaves</option>
+        <option value="slow-growth">Very slow growth</option>
+        <option value="pests">Insects or pests</option>
+      </select>
+
+      <label for="custom">Or describe your own issue:</label>
+      <textarea id="custom" placeholder="Describe your plant issue..."></textarea>
+
+      <button type="submit">🌱 Get Advice</button>
+    </form>
+
+    <div class="response" id="responseBox" style="display:none"></div>
+  </main>
+
+  <script>
+    const responseBox = document.getElementById('responseBox');
+    const issueSelect = document.getElementById('issue');
+    const customInput = document.getElementById('custom');
+
+    const adviceData = {
+      "yellow-leaves": "🌞 Your plant’s leaves are yellowing. This often means overwatering. Reduce watering and check for good drainage.",
+      "wilting": "💧 Wilting can be due to underwatering. Water thoroughly and ensure the soil stays moist but not soggy.",
+      "brown-spots": "🍂 Brown spots usually mean fungal infection or sunburn. Trim affected leaves and avoid direct harsh sunlight.",
+      "slow-growth": "🌱 Slow growth is often due to lack of nutrients. Add a balanced fertilizer and ensure 4–6 hours of light daily.",
+      "pests": "🐛 If pests are visible, wipe leaves with neem oil or mild soapy water. Keep plant isolated until resolved."
+    };
+
+    document.getElementById('advisorForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      let selectedIssue = issueSelect.value;
+      let customIssue = customInput.value.trim();
+
+      if (customIssue) {
+        responseBox.innerHTML = `🤖 <strong>Advice:</strong> Thanks for sharing. Based on your description, ensure proper sunlight, watering balance, and check for pests.`;
+      } else if (selectedIssue && adviceData[selectedIssue]) {
+        responseBox.innerHTML = adviceData[selectedIssue];
+      } else {
+        responseBox.innerHTML = "🌿 Please select an issue or describe one.";
+      }
+
+      responseBox.style.display = "block";
+    });
+
+    issueSelect.addEventListener('change', () => { responseBox.style.display = "none"; });
+    customInput.addEventListener('input', () => { responseBox.style.display = "none"; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cart - Garden Buddy</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --accent: #7bc47f;
+      --overlay: rgba(0, 0, 0, 0.55);
+      --text-light: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: url('wallpaer.png') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      color: var(--text-light);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    /* Header */
+    header {
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+      color: var(--text-light);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+    }
+
+    nav a {
+      color: var(--text-light);
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+
+    nav a:hover {
+      opacity: 0.8;
+    }
+
+    /* Cart Container */
+    .cart-container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 2rem;
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+    }
+
+    .cart-container h2 {
+      margin-bottom: 1.5rem;
+      text-align: center;
+      color: #c8e6c9;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.2);
+      color: #f1f8e9;
+    }
+
+    .cart-item:last-child {
+      border-bottom: none;
+    }
+
+    .cart-item img {
+      width: 70px;
+      height: 70px;
+      border-radius: 8px;
+      object-fit: cover;
+      margin-right: 15px;
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      flex: 1;
+    }
+
+    .item-title {
+      font-weight: bold;
+    }
+
+    .quantity-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .quantity-control button {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: white;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .quantity-control button:hover {
+      background: #1b5e20;
+    }
+
+    .summary {
+      text-align: right;
+      margin-top: 20px;
+      color: #e8f5e9;
+    }
+
+    .summary h3 {
+      margin-bottom: 10px;
+    }
+
+    .summary button {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: transform 0.1s;
+    }
+
+    .summary button:hover {
+      background: #1b5e20;
+    }
+
+    .summary button:active {
+      transform: scale(0.96);
+    }
+
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 20px;
+    }
+
+    .actions a {
+      background: rgba(255,255,255,0.2);
+      backdrop-filter: blur(6px);
+      padding: 10px 15px;
+      border-radius: 6px;
+      text-decoration: none;
+      color: white;
+      font-weight: bold;
+      transition: background 0.2s;
+    }
+
+    .actions a:hover {
+      background: rgba(255,255,255,0.35);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌿 Garden Buddy</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="shop.html">Shop</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </header>
+
+  <div class="cart-container">
+    <h2>Your Shopping Cart</h2>
+
+    <!-- Example items -->
+    <div class="cart-item">
+      <div class="item-info">
+        <img src="https://via.placeholder.com/70" alt="Plant">
+        <span class="item-title">Aloe Vera</span>
+      </div>
+      <div class="quantity-control">
+        <button onclick="updateQuantity(this, -1)">-</button>
+        <span class="quantity">1</span>
+        <button onclick="updateQuantity(this, 1)">+</button>
+      </div>
+      <span class="price" data-price="15">₹15</span>
+    </div>
+
+    <div class="cart-item">
+      <div class="item-info">
+        <img src="https://via.placeholder.com/70" alt="Plant">
+        <span class="item-title">Tulsi Plant</span>
+      </div>
+      <div class="quantity-control">
+        <button onclick="updateQuantity(this, -1)">-</button>
+        <span class="quantity">2</span>
+        <button onclick="updateQuantity(this, 1)">+</button>
+      </div>
+      <span class="price" data-price="10">₹20</span>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary">
+      <h3>Subtotal: $<span id="subtotal">₹35</span></h3>
+      <h3>Total: $<span id="total">₹35</span></h3>
+      <div class="actions">
+        <a href="shop.html">← Continue Shopping</a>
+        <a href="success.html"><button>Checkout</button></a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateQuantity(button, change) {
+      const quantitySpan = button.parentElement.querySelector(".quantity");
+      let quantity = parseInt(quantitySpan.textContent);
+      quantity = Math.max(1, quantity + change); // min 1
+      quantitySpan.textContent = quantity;
+
+      const priceElement = button.closest(".cart-item").querySelector(".price");
+      const unitPrice = parseInt(priceElement.dataset.price);
+      priceElement.textContent = "₹" + (unitPrice * quantity);
+
+      updateTotal();
+    }
+
+    function updateTotal() {
+      let subtotal = 0;
+      document.querySelectorAll(".cart-item").forEach(item => {
+        const quantity = parseInt(item.querySelector(".quantity").textContent);
+        const unitPrice = parseInt(item.querySelector(".price").dataset.price);
+        subtotal += quantity * u*

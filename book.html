@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garden Buddy • Book Service</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+
+  <style>
+    :root {
+      --card: rgba(255, 255, 255, 0.1);
+      --ink: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #2e7d32;
+      --accent-2: #7bc47f;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(0,0,0,.25);
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,Segoe UI,Roboto}
+    body {
+      min-height:100vh;
+      background:url('https://images.unsplash.com/photo-1501004318641-b39e6451bec6?auto=format&fit=crop&w=1500&q=80') no-repeat center/cover;
+      color:var(--ink);
+    }
+    body::before {
+      content:"";position:fixed;inset:0;
+      background:rgba(0,0,0,0.55);z-index:-1;
+    }
+    header {
+      background:rgba(0,0,0,0.4);backdrop-filter:blur(6px);
+      padding:12px 18px;display:flex;align-items:center;gap:10px;
+    }
+    header img {width:34px;height:34px;border-radius:50%;}
+    header span {font-weight:800;}
+    header a {margin-left:auto;text-decoration:none;color:#fff;font-weight:700;}
+    
+    .container {
+      max-width:600px;margin:40px auto;padding:20px;
+      background:var(--card);backdrop-filter:blur(8px);
+      border-radius:var(--radius);box-shadow:var(--shadow);
+    }
+    h2 {text-align:center;margin-bottom:20px;color:#a5d6a7;}
+    label {display:block;margin-bottom:6px;font-weight:700;}
+    input,select {
+      width:100%;padding:12px;margin-bottom:16px;
+      border-radius:10px;border:none;outline:none;
+    }
+    button {
+      width:100%;padding:12px;
+      border:none;border-radius:12px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      color:#fff;font-weight:800;font-size:1rem;
+      cursor:pointer;
+    }
+    button:hover {opacity:.9;}
+    .summary {
+      margin-top:20px;padding:16px;
+      background:rgba(255,255,255,0.08);
+      border-radius:12px;display:none;
+    }
+    .summary h3 {margin-bottom:10px;color:#ffd700;}
+    footer {text-align:center;margin-top:40px;color:var(--muted);}
+  </style>
+</head>
+<body>
+  <header>
+    <img src="gblogo2.png" alt="logo"><span>Garden Buddy</span>
+    <a href="dashboard.html"><i class="fa-solid fa-arrow-left"></i> Back</a>
+  </header>
+
+  <div class="container">
+    <h2><i class="fa-solid fa-calendar-check"></i> Book Your Service</h2>
+    <form id="bookingForm">
+      <label for="service">Service Type</label>
+      <select id="service" required>
+        <option value="">-- Choose --</option>
+        <option>Plant Watering</option>
+        <option>Fertilizing</option>
+        <option>Pest Control</option>
+        <option>Soil Treatment</option>
+        <option>Garden Maintenance</option>
+      </select>
+
+      <label for="location">Service Location</label>
+      <input type="text" id="location" placeholder="Enter your address" required>
+
+      <label for="date">Preferred Date</label>
+      <input type="date" id="date" required>
+
+      <label for="time">Preferred Time</label>
+      <input type="time" id="time" required>
+
+      <button type="submit">Confirm Booking</button>
+    </form>
+
+    <div class="summary" id="summary">
+      <h3>Booking Summary</h3>
+      <p><b>Service:</b> <span id="sumService"></span></p>
+      <p><b>Location:</b> <span id="sumLocation"></span></p>
+      <p><b>Date:</b> <span id="sumDate"></span></p>
+      <p><b>Time:</b> <span id="sumTime"></span></p>
+      <p style="margin-top:10px;color:#7bc47f;font-weight:700;">Your booking has been submitted ✅</p>
+    </div>
+  </div>
+
+  <footer>© 2025 Garden Buddy • Grow happy 🌱</footer>
+
+  <script>
+    const form = document.getElementById('bookingForm');
+    const summary = document.getElementById('summary');
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      document.getElementById('sumService').textContent = document.getElementById('service').value;
+      document.getElementById('sumLocation').textContent = document.getElementById('location').value;
+      document.getElementById('sumDate').textContent = document.getElementById('date').value;
+      document.getElementById('sumTime').textContent = document.getElementById('time').value;
+      summary.style.display = 'block';
+      form.reset();
+    });
+  </script>
+</body>
+</html>

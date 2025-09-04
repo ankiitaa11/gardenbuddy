@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop - Garden Buddy</title>
+  <style>
+    :root {
+      --primary: #2e7d32;
+      --accent: #7bc47f;
+      --overlay: rgba(0, 0, 0, 0.55);
+      --text-light: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: url('wallpaer.png') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      color: var(--text-light);
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    /* Header */
+    header {
+      background: rgba(0,0,0,0.4);
+      backdrop-filter: blur(6px);
+      color: var(--text-light);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+    }
+
+    nav a {
+      color: var(--text-light);
+      margin: 0 10px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: opacity 0.2s;
+    }
+
+    nav a:hover {
+      opacity: 0.8;
+    }
+
+    /* Shop Section */
+    .shop-container {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 1rem;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+      text-align: center;
+      color: #c8e6c9;
+    }
+
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+
+    .product-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(8px);
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+      transition: transform 0.2s;
+    }
+
+    .product-card:hover {
+      transform: translateY(-5px);
+    }
+
+    .product-card img {
+      width: 150px;
+      height: 150px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .product-title {
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .product-price {
+      color: #a5d6a7;
+      font-weight: bold;
+      margin-bottom: 12px;
+    }
+
+    .product-card button {
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s, transform 0.1s;
+    }
+
+    .product-card button:hover {
+      background: #1b5e20;
+    }
+
+    .product-card button:active {
+      transform: scale(0.96);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>🌿 Garden Buddy</h1>
+    <nav>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="shop.html">Shop</a>
+      <a href="cart.html">Cart</a>
+    </nav>
+  </header>
+
+  <div class="shop-container">
+    <h2>🪴 Shop Our Plants</h2>
+
+    <div class="products">
+      <!-- Product 1 -->
+      <div class="product-card">
+        <img src="https://via.placeholder.com/150" alt="Aloe Vera">
+        <span class="product-title">Aloe Vera</span>
+        <span class="product-price">₹15</span>
+        <button onclick="addToCart('Aloe Vera', 15)">Add to Cart</button>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="product-card">
+        <img src="https://via.placeholder.com/150" alt="Tulsi Plant">
+        <span class="product-title">Tulsi Plant</span>
+        <span class="product-price">₹10</span>
+        <button onclick="addToCart('Tulsi Plant', 10)">Add to Cart</button>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="product-card">
+        <img src="https://via.placeholder.com/150" alt="Snake Plant">
+        <span class="product-title">Snake Plant</span>
+        <span class="product-price">₹20</span>
+        <button onclick="addToCart('Snake Plant', 20)">Add to Cart</button>
+      </div>
+
+      <!-- Product 4 -->
+      <div class="product-card">
+        <img src="https://via.placeholder.com/150" alt="Money Plant">
+        <span class="product-title">Money Plant</span>
+        <span class="product-price">₹12</span>
+        <button onclick="addToCart('Money Plant', 12)">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Store cart in localStorage so it works across pages
+    function addToCart(product, price) {
+      let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+      // Check if already in cart
+      const existing = cart.find(item => item.product === product);
+      if (existing) {
+        existing.quantity += 1;
+      } else {
+        cart.push({ product, price, quantity: 1 });
+      }
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+      alert(product + " added to cart!");
+    }
+  </script>
+
+</body>
+</html>

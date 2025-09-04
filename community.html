@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Community • Garden Buddy</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <style>
+    :root{
+      --bg-overlay: rgba(0,0,0,0.55);
+      --card-bg: rgba(255,255,255,0.06);
+      --muted: rgba(255,255,255,0.7);
+      --accent: #a5d6a7;
+      --accent-dark: #2e7d32;
+      --glass-blur: blur(8px);
+      --radius: 12px;
+      font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;
+    }
+
+    html,body{height:100%; margin:0; color:#fff;}
+    body{
+      background: url('wallpaer.png') center/cover no-repeat fixed;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .overlay{
+      min-height:100%;
+      background: var(--bg-overlay);
+      padding-bottom:3rem;
+    }
+
+    /* Header */
+    header{
+      max-width:1200px;
+      margin: 1.25rem auto 0;
+      background: rgba(40,40,40,0.35);
+      padding: 1rem 1.25rem;
+      border-radius: 0 0 12px 12px;
+      backdrop-filter: var(--glass-blur);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:1rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+    }
+
+    .logo-section{display:flex;align-items:center;gap:12px;}
+    .logo-section img{width:36px;height:36px;border-radius:50%;}
+    header h1{font-size:1.15rem;margin:0;color:var(--accent);}
+
+    nav a{
+      color: #fff;
+      margin-left:16px;
+      text-decoration:none;
+      font-weight:600;
+      opacity:0.95;
+    }
+    nav a:hover{opacity:0.8;}
+
+    /* Container */
+    .container{
+      max-width:1100px;
+      margin:1.5rem auto;
+      padding:0 1rem;
+    }
+
+    .page-title{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:1rem;
+    }
+    .page-title h2{margin:0;color:var(--accent);font-size:1.2rem;}
+    .page-sub{color:var(--muted);font-size:0.95rem;}
+
+    /* Forum layout */
+    .forum-grid{
+      display:grid;
+      grid-template-columns: 2fr 1fr;
+      gap:1.25rem;
+    }
+
+    /* Posts column */
+    .posts{
+      display:flex;
+      flex-direction:column;
+      gap:1rem;
+    }
+
+    .post{
+      background: var(--card-bg);
+      padding:1rem;
+      border-radius: var(--radius);
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+
+    .post .meta{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:0.6rem;
+    }
+    .avatar{
+      width:44px;height:44px;border-radius:10px;
+      background:linear-gradient(135deg,#c8e6c9, #81c784);
+      display:inline-flex;align-items:center;justify-content:center;color:#072;
+      font-weight:700;
+      box-shadow: inset 0 -6px 12px rgba(0,0,0,0.06);
+    }
+    .meta .who{font-weight:700;}
+    .meta .when{font-size:0.85rem;color:var(--muted);margin-left:6px;}
+
+    .post h3{
+      margin:0 0 .5rem 0;
+      color:#fff;
+      font-size:1.05rem;
+    }
+    .post p{margin:0;color:var(--muted);line-height:1.45;}
+
+    .post .tags{
+      margin-top:0.7rem;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+    .tag{
+      font-size:0.78rem;
+      background: rgba(255,255,255,0.04);
+      padding:6px 8px;border-radius:8px;color:var(--muted);
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+
+    .post .actions{
+      margin-top:0.9rem;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    .reply-btn{
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.08);
+      padding:0.5rem 0.9rem;
+      border-radius:10px;
+      color:#fff;
+      cursor:pointer;
+      font-weight:700;
+      transition:transform .15s, background .15s;
+    }
+    .reply-btn:hover{
+      transform:translateY(-3px);
+      background: rgba(255,255,255,0.03);
+    }
+
+    /* Sidebar */
+    .sidebar{
+      display:flex;
+      flex-direction:column;
+      gap:1rem;
+    }
+    .card{
+      background: var(--card-bg);
+      padding:1rem;
+      border-radius: var(--radius);
+      backdrop-filter: var(--glass-blur);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+      border: 1px solid rgba(255,255,255,0.03);
+    }
+    .card h4{margin:0 0 .5rem 0;color:var(--accent);}
+
+    .popular-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px;}
+    .popular-list li{color:var(--muted);font-size:0.95rem;}
+
+    /* Simple new-post form (non-functional) */
+    .new-post{
+      display:flex;
+      gap:8px;
+      flex-direction:column;
+    }
+    .new-post input, .new-post textarea{
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.06);
+      padding:0.6rem;
+      border-radius:8px;
+      color:#fff;
+      outline:none;
+      font-size:0.95rem;
+    }
+    .new-post textarea{min-height:80px; resize:vertical;}
+    .btn-post{
+      align-self:flex-end;
+      background: var(--accent-dark);
+      color:white;padding:0.55rem 0.9rem;border-radius:8px;border:none;font-weight:700;
+      cursor:pointer;
+    }
+
+    /* Responsive */
+    @media (max-width:900px){
+      .forum-grid{grid-template-columns: 1fr;}
+      .sidebar{order:2;}
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <header>
+      <div class="logo-section">
+        <img src="gblogo2.png" alt="Garden Buddy logo">
+        <h1>Garden Buddy • Community</h1>
+      </div>
+      <nav>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="reports.html">Reports</a>
+        <a href="advisor.html">Advisor</a>
+        <a href="shop.html">Shop</a>
+      </nav>
+    </header>
+
+    <div class="container">
+      <div class="page-title">
+        <div>
+          <h2>Community Forum</h2>
+          <div class="page-sub">Ask questions, share tips, and help other gardeners.</div>
+        </div>
+        <div class="page-actions">
+          <!-- purely presentational -->
+          <span style="color:var(--muted);font-weight:700;font-size:0.95rem">Connected as <span style="color:var(--accent)">You</span></span>
+        </div>
+      </div>
+
+      <div class="forum-grid">
+        <!-- Posts column -->
+        <div class="posts">
+          <!-- Post 1 -->
+          <article class="post" aria-labelledby="q1">
+            <div class="meta">
+              <div class="avatar">AB</div>
+              <div>
+                <div class="who">Aarti B.</div>
+                <div class="when">• 2 hours ago</div>
+              </div>
+            </div>
+
+            <h3 id="q1">How to grow tomatoes in pots?</h3>
+            <p>
+              I have a sunny balcony and want to grow tomatoes in pots. Which varieties work best for containers, how big should the pot be, and what's the watering schedule?
+            </p>
+
+            <div class="tags" aria-hidden="true">
+              <span class="tag">#tomatoes</span>
+              <span class="tag">#containers</span>
+              <span class="tag">#beginner</span>
+            </div>
+
+            <div class="actions">
+              <button class="reply-btn" title="Reply (not functional)">Reply</button>
+              <div style="color:var(--muted);font-size:0.9rem">3 answers • 12 upvotes</div>
+            </div>
+          </article>
+
+          <!-- Post 2 -->
+          <article class="post" aria-labelledby="q2">
+            <div class="meta">
+              <div class="avatar">RK</div>
+              <div>
+                <div class="who">Rohit K.</div>
+                <div class="when">• Yesterday</div>
+              </div>
+            </div>
+
+            <h3 id="q2">Best fertilizer for indoor herbs?</h3>
+            <p>
+              Looking for an organic and gentle fertilizer for basil, mint and coriander kept indoors. Any recommendations or homemade mixes?
+            </p>
+
+            <div class="tags">
+              <span class="tag">#herbs</span>
+              <span class="tag">#organic</span>
+            </div>
+
+            <div class="actions">
+              <button class="reply-btn" title="Reply (not functional)">Reply</button>
+              <div style="color:var(--muted);font-size:0.9rem">5 answers • 9 upvotes</div>
+            </div>
+          </article>
+
+          <!-- Post 3 -->
+          <article class="post" aria-labelledby="q3">
+            <div class="meta">
+              <div class="avatar">SM</div>
+              <div>
+                <div class="who">Sana M.</div>
+                <div class="when">• 3 days ago</div>
+              </div>
+            </div>
+
+            <h3 id="q3">Preventing pests on balcony plants</h3>
+            <p>
+              Aphids and whiteflies have started appearing. I prefer non-chemical solutions. What worked for you?
+            </p>
+
+            <div class="tags">
+              <span class="tag">#pests</span>
+              <span class="tag">#organic-care</span>
+            </div>
+
+            <div class="actions">
+              <button class="reply-btn" title="Reply (not functional)">Reply</button>
+              <div style="color:var(--muted);font-size:0.9rem">8 answers • 21 upvotes</div>
+            </div>
+          </article>
+        </div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+          <div class="card">
+            <h4>Start a new question</h4>
+            <form class="new-post" onsubmit="return false;">
+              <input type="text" placeholder="Title (e.g., How to...)" aria-label="New post title">
+              <textarea placeholder="Describe your question..." aria-label="New post body"></textarea>
+              <button class="btn-post" type="button">Post (disabled)</button>
+            </form>
+          </div>
+
+          <div class="card">
+            <h4>Popular topics</h4>
+            <ul class="popular-list">
+              <li>#watering • tips & schedules</li>
+              <li>#soil • mixes & potting</li>
+              <li>#companion-planting</li>
+              <li>#indoor-gardening</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>Guidelines</h4>
+            <p style="margin:0;color:var(--muted);font-size:0.95rem">
+              Be kind, share sources when possible, and keep answers constructive. This is a community-driven space.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

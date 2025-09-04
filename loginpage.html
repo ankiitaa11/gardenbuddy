@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="gblogo2.png">
+  <title>Garden Buddy • Login</title>
+  <style>
+    :root{
+      --primary: #4caf50;
+      --secondary:#81c784;
+      --accent:#f4a261;
+      --text:#2d3748;
+      --bg-img: url("wallpaper.png");
+      --overlay: rgba(255,255,255,.85);
+    }
+    body.dark{
+      --bg-img: url("wallpaper2.png");
+      --overlay: rgba(0,0,0,.7);
+      --text:#f7fafc;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background: var(--bg-img) no-repeat center/cover; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      transition: background .45s ease;
+      color: var(--text);
+    }
+    .overlay{
+      width:min(92vw,420px); background:var(--overlay); backdrop-filter: blur(10px);
+      border-radius:20px; box-shadow:0 12px 36px rgba(0,0,0,.25); padding:1.5rem; text-align:center;
+      animation:fade .7s ease both;
+    }
+    @keyframes fade{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .logo{width:84px; height:84px; display:block; margin:0 auto .6rem auto}
+    h2{margin:.25rem 0 .25rem; color:var(--primary)}
+    p.info{margin:.25rem 0 1rem; opacity:.9}
+    .input{width:100%; padding:.9rem .9rem; border:1px solid #cbd5e0; border-radius:10px; background:#f9fff9; margin:.45rem 0; font-size:1rem}
+    .btn{width:100%; padding:.9rem; border:none; border-radius:10px; color:#fff; font-size:1rem; font-weight:700; cursor:pointer;
+         background:linear-gradient(90deg,var(--primary),var(--secondary)); transition:transform .2s, filter .2s}
+    .btn:hover{transform:scale(1.02); filter:brightness(1.05)}
+    .toggle{margin-top:.9rem; color:var(--accent); font-weight:700; cursor:pointer}
+    .top-controls{position:fixed; inset:auto 16px auto auto; top:16px; display:flex; gap:.5rem}
+    .switch{display:flex; align-items:center; gap:.45rem; cursor:pointer; user-select:none; font-weight:700}
+    .switch input{display:none}
+    .slider{width:50px; height:26px; border-radius:999px; background:#cbd5e0; position:relative; transition:background .25s}
+    .slider::before{content:""; position:absolute; inset:3px auto auto 3px; width:20px; height:20px; background:#fff; border-radius:50%; transition:transform .25s}
+    .switch input:checked + .slider{background:var(--primary)}
+    .switch input:checked + .slider::before{transform:translateX(24px)}
+  </style>
+</head>
+<body>
+  <!-- Theme Toggle -->
+  <div class="top-controls">
+    <label class="switch" title="Toggle theme">
+      <input type="checkbox" onclick="document.body.classList.toggle('dark')">
+      <span class="slider"></span>
+      <span>Theme</span>
+    </label>
+  </div>
+
+  <div class="overlay" role="form" aria-label="Login form">
+    <img class="logo" src="gblogo2.png" alt="Garden Buddy logo">
+    <h2 id="form-title">Login</h2>
+    <p class="info">Welcome to <b>Garden Buddy</b> – your AI-powered green companion 🌱</p>
+
+    <!-- Auth fields -->
+    <input class="input" type="text" id="email" placeholder="Email">
+    <input class="input" type="password" id="password" placeholder="Password">
+    <button class="btn" onclick="handleAuth()">Login</button>
+    <div class="toggle" onclick="toggleForm()">Don't have an account? <u>Sign up here</u></div>
+  </div>
+
+  <script>
+    let isLogin = true;
+    const formTitle = document.getElementById('form-title');
+    const btn = document.querySelector('.btn');
+    const toggleTxt = document.querySelector('.toggle');
+
+    function toggleForm(){
+      isLogin = !isLogin;
+      formTitle.textContent = isLogin ? 'Login' : 'Sign Up';
+      btn.textContent = isLogin ? 'Login' : 'Sign Up';
+      toggleTxt.innerHTML = isLogin ? "Don't have an account? <u>Sign up here</u>" :
+                                     "Already have an account? <u>Login here</u>";
+    }
+
+    function handleAuth(){
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+      if(!email || !password){ alert('Please enter email and password.'); return; }
+
+      const users = JSON.parse(localStorage.getItem('users') || '{}');
+
+      if(isLogin){
+        if(users[email] && users[email] === password){
+          localStorage.setItem('loggedInUser', email);
+          window.location.href = 'dashboard.html'; // ✅ redirect after login
+        }else{
+          alert('Invalid credentials');
+        }
+      }else{
+        if(users[email]){ alert('User already exists. Please login.'); }
+        else{
+          users[email] = password;
+          localStorage.setItem('users', JSON.stringify(users));
+          alert('Signup successful. Please login.');
+          toggleForm();
+        }
+      }
+    }
+  </script>
+</body>
+</html>

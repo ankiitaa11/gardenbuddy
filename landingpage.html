@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="gblogo2.png">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Garden Buddy • Landing Page</title>
+  <style>
+    :root {
+      --primary: #2e7d32;  
+      --overlay: rgba(0, 0, 0, 0.55);
+      --text-light: #ffffff;
+    }
+    .logo {
+  display: flex;
+  align-items: center;
+  gap: 10px; 
+}
+
+.logo img {
+  height: 40px; 
+  width: 40px;   
+  border-radius: 50%;
+}
+
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+      background: url('garden1.png') no-repeat center center/cover;
+      color: var(--text-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    
+    body::before {
+      content: "";
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: var(--overlay);
+      z-index: -1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 60px;
+      background: transparent;
+    }
+
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: bold;
+    }
+
+    header nav a {
+      color: var(--text-light);
+      margin-left: 20px;
+      text-decoration: none;
+      font-size: 1rem;
+      transition: 0.3s;
+    }
+
+    header nav a:hover {
+      text-decoration: underline;
+    }
+
+    .hero {
+      text-align: center;
+      padding: 100px 20px 60px;
+    }
+
+    .hero h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      max-width: 600px;
+      margin: 0 auto 30px;
+    }
+
+    .hero a {
+      display: inline-block;
+      padding: 12px 30px;
+      background: var(--primary);
+      color: var(--text-light);
+      text-decoration: none;
+      font-size: 1.1rem;
+      border-radius: 30px;
+      transition: 0.3s;
+    }
+
+    .hero a:hover {
+      background: #1b5e20;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 30px;
+      padding: 60px;
+    }
+
+    .feature {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(6px);
+      padding: 25px;
+      border-radius: 12px;
+      text-align: center;
+      transition: transform 0.3s;
+    }
+
+    .feature:hover {
+      transform: translateY(-5px);
+    }
+
+    .feature h3 {
+      margin-bottom: 15px;
+      font-size: 1.3rem;
+      color: #a5d6a7;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      margin-top: auto;
+      background: rgba(0, 0, 0, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <header>
+     <div class="logo">
+    <img src="gblogo2.png" alt="Garden Buddy Logo">
+    <h1>Garden Buddy</h1>
+    <nav>
+      <a href="loginpage.html">Login</a>
+      <a href="#">About</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h2>Smart Gardening Made Simple</h2>
+    <p>Garden Buddy helps you grow healthy plants with AI-powered soil and moisture tracking, voice assistance, and personalized care tips.</p>
+    <a href="loginpage.html">Get Started</a>
+  </section>
+
+  <section class="features">
+    <div class="feature">
+      <h3>🌱 AI Soil Health</h3>
+      <p>Detect soil quality and nutrient levels instantly.</p>
+    </div>
+    <div class="feature">
+      <h3>💧 Smart Watering</h3>
+      <p>Know exactly when your plants need water.</p>
+    </div>
+    <div class="feature">
+      <h3>🗣️ Voice Assistance</h3>
+      <p>Hands-free guidance for elderly & specially-abled users.</p>
+    </div>
+    <div class="feature">
+      <h3>🛒 Plant Marketplace</h3>
+      <p>Buy seeds, tools, and care products in one place.</p>
+    </div>
+  </section>
+
+  <footer>
+    <p>&copy; 2025 Garden Buddy. All rights reserved.</p>
+  </footer>
+</body>
+</html>

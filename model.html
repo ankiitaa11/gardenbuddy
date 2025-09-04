@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI + IoT Smart Irrigation Demo</title>
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #e0f7fa;
+  font-family: Arial, sans-serif;
+}
+
+/* Scene */
+.scene {
+  position: relative;
+  width: 250px;
+  height: 400px;
+}
+
+/* Pot */
+.pot {
+  width: 200px;
+  height: 200px;
+  background: sienna;
+  border-radius: 0 0 100px 100px;
+  position: absolute;
+  bottom: 0;
+  left: 25px;
+  overflow: hidden;
+  box-shadow: inset 0 5px 15px rgba(0,0,0,0.5);
+}
+
+/* Soil */
+.soil {
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 60%;
+  background: peru;
+  transition: background 2s;
+}
+
+/* Soil Sensor */
+.sensor {
+  position: absolute;
+  bottom: 20px;
+  left: 90px;
+  width: 16px;
+  height: 50px;
+  border-radius: 4px;
+  border: 2px solid black;
+  background: red;
+  transition: background 1s;
+}
+
+/* Sprinkler inside pot */
+.sprinkler {
+  position: absolute;
+  bottom: 40px;
+  left: 70px;
+  width: 60px;
+  height: 12px;
+  background: gray;
+  border-radius: 6px;
+  z-index: 3;
+}
+
+/* Water drops */
+.water-drop {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #00f;
+  border-radius: 50%;
+  opacity: 0.8;
+  animation: drop 1s linear infinite;
+}
+
+@keyframes drop {
+  0% { transform: translateY(0); opacity: 1; }
+  80% { opacity:1; }
+  100% { transform: translateY(50px); opacity:0; }
+}
+
+/* Plant */
+.plant {
+  position: absolute;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 100px;
+  background: url('https://cdn.pixabay.com/photo/2014/04/02/16/55/plant-306056_960_720.png') no-repeat center/contain;
+  z-index: 5;
+}
+</style>
+</head>
+<body>
+
+<div class="scene">
+  <div class="pot">
+    <div class="soil" id="soil"></div>
+    <div class="sensor" id="sensor"></div>
+    <div class="sprinkler" id="sprinkler"></div>
+  </div>
+  <div class="plant"></div>
+</div>
+
+<script>
+// Soil state variables
+let moisture = 0; // 0-100
+let irrigation = false;
+
+// Create water drops in sprinkler
+function createWaterDrops() {
+  const sprinkler = document.getElementById('sprinkler');
+  for (let i = 0; i < 8; i++) {
+    const drop = document.createElement('div');
+    drop.classList.add('water-drop');
+    drop.style.left = (i*7)+5+'px';
+    drop.style.animationDelay = (i*0.1)+'s';
+    sprinkler.appendChild(drop);
+  }
+}
+
+// Update soil and sensor colors
+function updateSoil() {
+  const soil = document.getElementById('soil');
+  const sensor = document.getElementById('sensor');
+
+  // Soil color changes from dry to wet
+  soil.style.background = `rgb(${peruToGreen(moisture)})`;
+
+  // Sensor color
+  sensor.style.background = moisture < 50 ? 'red' : 'green';
+}
+
+// Convert moisture to soil color
+function peruToGreen(moisture) {
+  // Start peru (205,133,63) to forestgreen (34,139,34)
+  let r = Math.floor(205 - (205-34)*(moisture/100));
+  let g = Math.floor(133 + (139-133)*(moisture/100));
+  let b = Math.floor(63 + (34-63)*(moisture/100));
+  return `${r},${g},${b}`;
+}
+
+// Irrigation logic
+function autoIrrigate() {
+  if (moisture < 70) {
+    irrigation = true; // start sprinkler
+    moisture += 5; // soil wetting
+  } else {
+    irrigation = false; // stop sprinkler
+  }
+  updateSoil();
+}
+
+// Initialize
+createWaterDrops();
+updateSoil();
+
+// Run irrigation every 0.5s
+setInterval(autoIrrigate, 500);
+</script>
+
+</body>
+</html>

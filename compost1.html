@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Compost Guide - Garden Buddy</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: url('wallpaer.png') no-repeat center center fixed;
+      background-size: cover;
+      color: #fff;
+    }
+    .overlay {
+      background: rgba(0,0,0,0.6);
+      min-height: 100vh;
+      padding-bottom: 2rem;
+    }
+    header {
+      background: rgba(40,40,40,0.35);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 1rem 2rem;
+      text-align: center;
+      border-radius: 0 0 12px 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      color: #a5d6a7;
+    }
+    header p {
+      margin: 0.3rem 0 0;
+      font-size: 0.95rem;
+      color: #c8e6c9;
+    }
+    main {
+      max-width: 1100px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+    section {
+      background: rgba(255,255,255,0.08);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    h2 {
+      margin-top: 0;
+      color: #81c784;
+    }
+    label {
+      font-weight: bold;
+    }
+    select {
+      width: 100%;
+      padding: 0.6rem;
+      border-radius: 8px;
+      border: none;
+      outline: none;
+      margin-top: 0.5rem;
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+    select option {
+      color: #000;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(230px,1fr));
+      gap: 1.2rem;
+    }
+    .card {
+      background: rgba(255,255,255,0.08);
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .card:hover {
+      transform: scale(1.05);
+    }
+    .card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 0.6rem;
+    }
+    button {
+      background: #2e7d32;
+      color: white;
+      padding: 0.6rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 0.8rem;
+      font-weight: bold;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    button:hover {
+      background: #1b5e20;
+    }
+    .result-box {
+      background: rgba(255,255,255,0.15);
+      border-left: 4px solid #81c784;
+      padding: 1rem;
+      margin-top: 1rem;
+      border-radius: 6px;
+      display: none;
+      color: #e8f5e9;
+    }
+    .progress {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 1rem;
+    }
+    .step {
+      background: rgba(255,255,255,0.1);
+      padding: 0.8rem;
+      flex: 1;
+      margin: 0 0.3rem;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 0.9rem;
+    }
+    .step.active {
+      background: rgba(129,199,132,0.3);
+      font-weight: bold;
+      color: #a5d6a7;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <header>
+      <h1>🌱 Compost Guide</h1>
+      <p>Practical tips, fixes, and compost uses for your garden</p>
+    </header>
+
+    <main>
+      <!-- Compost Selector -->
+      <section>
+        <h2>🔎 Find the Right Compost for You</h2>
+        <label>Where do you live?</label>
+        <select id="spaceSelect">
+          <option value="">-- Select --</option>
+          <option value="apartment">Apartment / Balcony</option>
+          <option value="garden">House with Garden</option>
+          <option value="farm">Farm / Large Land</option>
+        </select><br><br>
+
+        <label>What waste do you have most?</label>
+        <select id="wasteSelect">
+          <option value="">-- Select --</option>
+          <option value="kitchen">Kitchen Scraps (fruits, veggies, peels)</option>
+          <option value="garden">Garden Waste (leaves, branches)</option>
+          <option value="mixed">Mixed Waste</option>
+        </select><br>
+
+        <button onclick="suggestCompost()">Suggest Compost Method</button>
+        <div class="result-box" id="compostResult"></div>
+      </section>
+
+      <!-- Do's & Don'ts -->
+      <section>
+        <h2>✅ Do's & ❌ Don’ts</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>✅ Add These</h3>
+            <ul>
+              <li>Banana peels 🍌</li>
+              <li>Vegetable scraps 🥕</li>
+              <li>Dry leaves 🍂</li>
+              <li>Tea bags 🍵</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>❌ Avoid These</h3>
+            <ul>
+              <li>Plastic or glass 🧴</li>
+              <li>Meat & bones 🍗</li>
+              <li>Oily food 🍕</li>
+              <li>Dairy products 🥛</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Compost Stages -->
+      <section>
+        <h2>📊 Composting Stages</h2>
+        <div class="progress">
+          <div class="step active">Collect Waste</div>
+          <div class="step">Decomposing</div>
+          <div class="step">Half Ready</div>
+          <div class="step">Ready Compost</div>
+        </div>
+        <p style="margin-top:1rem;">Tip: Mix greens (wet waste) & browns (dry waste) for faster composting.</p>
+      </section>
+
+      <!-- Fix Wizard -->
+      <section>
+        <h2>🛠 Compost Doctor</h2>
+        <label>Select your problem:</label>
+        <select id="problemSelect">
+          <option value="">-- Select --</option>
+          <option value="smell">My compost smells bad</option>
+          <option value="dry">Compost is too dry</option>
+          <option value="slow">Decomposition is very slow</option>
+        </select>
+        <button onclick="fixCompost()">Get Fix</button>
+        <div class="result-box" id="fixResult"></div>
+      </section>
+
+      <!-- Compost Use -->
+      <section>
+        <h2>🌿 How to Use Compost</h2>
+        <div class="grid">
+          <div class="card">
+            <img src="images/mixsoil.jpg" alt="Mix with Soil">
+            <h3>Mix with Soil</h3>
+            <p>Boosts soil fertility & plant health.</p>
+          </div>
+          <div class="card">
+            <img src="images/mulch.jpg" alt="Mulching">
+            <h3>Mulching</h3>
+            <p>Keeps soil moist & reduces weeds.</p>
+          </div>
+          <div class="card">
+            <img src="images/teacompost.jpg" alt="Compost Tea">
+            <h3>Compost Tea</h3>
+            <p>Liquid fertilizer for faster growth.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Impact -->
+      <section>
+        <h2>🌍 Your Impact</h2>
+        <p>You composted for <b>1 week</b> = You saved 1 full dustbin of waste!</p>
+        <p>You prevented CO₂ equal to <b>planting 2 trees 🌳</b></p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    function suggestCompost() {
+      let space = document.getElementById("spaceSelect").value;
+      let waste = document.getElementById("wasteSelect").value;
+      let resultBox = document.getElementById("compostResult");
+
+      if (!space || !waste) {
+        resultBox.textContent = "⚠️ Please select both options.";
+      } else {
+        if (space === "apartment" && waste === "kitchen") {
+          resultBox.textContent = "👉 Best: Kitchen/Bokashi composting (ideal for small flats & balconies).";
+        } else if (space === "garden" && waste === "garden") {
+          resultBox.textContent = "👉 Best: Garden composting (perfect for leaves & yard waste).";
+        } else if (space === "farm" && waste === "mixed") {
+          resultBox.textContent = "👉 Best: Vermicomposting or large pit composting for bulk waste.";
+        } else {
+          resultBox.textContent = "👉 Best: Mixed composting (combine greens & browns).";
+        }
+      }
+      resultBox.style.display = "block";
+    }
+
+    function fixCompost() {
+      let problem = document.getElementById("problemSelect").value;
+      let resultBox = document.getElementById("fixResult");
+      let solution = "";
+
+      if (problem === "smell") {
+        solution = "🪴 Add dry matter (leaves, shredded paper) & turn pile to remove odor.";
+      } else if (problem === "dry") {
+        solution = "💧 Sprinkle some water & add kitchen scraps to moisten the pile.";
+      } else if (problem === "slow") {
+        solution = "⚡ Mix pile often & add nitrogen-rich waste like fruit peels for speed.";
+      } else {
+        solution = "⚠️ Please select a problem.";
+      }
+
+      resultBox.textContent = solution;
+      resultBox.style.display = "block";
+    }
+  </script>
+</body>
+</html>
